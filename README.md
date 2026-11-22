@@ -453,6 +453,7 @@ Frontend (repository root):
 | `npm run e2e`                  | Desktop smoke of the real binary (see below)                                                                      |
 | `npm run e2e:driver`           | Download the msedgedriver that matches WebView2                                                                   |
 | `npm run manual`               | Guided tours on an isolated API/DB + the user manual (`e2e/README.md` → Tours)                                    |
+| `npm run manual:impact -- 20`  | The manual chapters a change to chapter 20 reaches, and the `--spec` that runs their tours (`docs/manual/PENDIENTES.md`) |
 | `npm run check:manual`         | Every screen, tab, dialog and action has a tour step or a reason (MAN-01)                                         |
 | `npm run coverage`             | Frontend coverage report into `coverage/`                                                                         |
 | `npm run coverage:rust`        | Rust coverage report into `coverage/rust/`                                                                        |

@@ -1603,7 +1603,10 @@ The QA tool tests itself at four levels:
   `<target>/tours`, an isolated profile whose `server.json` is pinned to the
   tour API (SEC-10), and downloads redirected to
   `e2e/results/tours/downloads` (the run fails if anything lands in the
-  user's Downloads). `scripts/build-manual.mjs` turns the steps into
+  user's Downloads). `scripts/manual-impact.mjs` (`npm run manual:impact`)
+  walks the tours' prerequisite tree (`madeBy`, `after`, `uses`, `partOf`)
+  from a chapter to every chapter that depends on it, for the entries of
+  `docs/manual/PENDIENTES.md`. `scripts/build-manual.mjs` turns the steps into
   `docs/manual/` (Spanish Markdown per chapter, prose from
   `docs/manual/fuentes/`, deterministic PNGs re-encoded with a zlib-only codec
   that keeps a committed image unless > 0.5 % of its pixels changed,
