@@ -150,6 +150,7 @@
 - **L5 · Distribución:**
   - `build:installer` compila el CLI y lo deja en `src-tauri/bin/pharos.exe`. `tauri.installer.conf.json` (fusionado con `--config`) lo declara como recurso `bin/pharos.exe` y añade los *hooks* de NSIS. En `tauri.conf.json` no puede ir, porque tauri-build copia los recursos en cada `cargo build`;
   - **cambio respecto del plan:** los *hooks* no editan el PATH en NSIS, porque su NSIS trabaja con textos de 1024 caracteres y muchos PATH son más largos. Llaman a `pharos setup-path add|remove`, que lo edita en Rust (`HKCU\Environment\Path` sin expandir, `REG_EXPAND_SZ`, solo esa entrada, aviso `WM_SETTINGCHANGE`). Si falla, el instalador sigue y lo anota;
+  - **añadido el 2026-11-21 (FIX-53):** al desinstalar con «eliminar los datos de la aplicación», los *hooks* piden confirmación y llaman a `pharos setup-purge`, que elimina del Administrador de credenciales las entradas de Pharos (sesión, clave de la base, claves de IA y tokens del CLI); el desinstalador elimina además las carpetas de datos y la configuración del CLI. Antes esas credenciales sobrevivían a la desinstalación;
   - el MSI de las versiones estables lleva el CLI, pero no toca el PATH;
   - `installer.yml` publica `pharos-cli-<versión>-windows-x64.zip` y, en un job de `ubuntu-latest` (solo en `main` y en tags), `pharos-cli-<versión>-linux-x64.tar.gz` solo remoto, cada uno con `SHA256SUMS`;
   - `version:set` ya escribe la versión del CLI (L1).

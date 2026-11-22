@@ -19,6 +19,7 @@ pub mod output;
 pub mod path_env;
 pub mod remote;
 pub mod runjson;
+pub mod uninstall;
 pub mod watch;
 
 use std::io::Write;
@@ -53,6 +54,20 @@ pub fn run(
     // The installer's hooks (L5): not a user command, so not in the help.
     if argv.first().map(String::as_str) == Some("setup-path") {
         return match path_env::command(&argv[1..]) {
+            Ok(done) => {
+                p.always(&done);
+                Exit::Ok.code()
+            }
+            Err(f) => {
+                p.failure(&f);
+                f.exit.code()
+            }
+        };
+    }
+
+    // The uninstaller's hook (FIX-53): removes Pharos' credentials.
+    if argv.first().map(String::as_str) == Some("setup-purge") {
+        return match uninstall::command(&argv[1..]) {
             Ok(done) => {
                 p.always(&done);
                 Exit::Ok.code()
