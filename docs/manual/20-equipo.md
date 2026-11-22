@@ -167,6 +167,12 @@ En «Administración › Auditoría», el Test Manager de un workspace compartid
 
 ![Quitar a alguien del workspace](img/equipo/23-quitar-miembro.png)
 
+### 20.24. Eliminar un workspace compartido
+
+«Eliminar workspace», al final de «Miembros y roles», solo lo ve un Test Manager de un workspace compartido. Pide confirmación: todos sus miembros dejan de verlo, la copia de cada equipo se borra en su próxima sincronización y sus invitaciones dejan de valer. No se puede deshacer, y Pharos solo lo elimina si ya no tiene proyectos. Aquí Liomar cancela: «Equipo QA» todavía tiene el proyecto «Pharos».
+
+![Eliminar un workspace compartido](img/equipo/24-eliminar-workspace.png)
+
 ## Qué puede hacer cada rol
 
 Cada miembro tiene un rol en cada workspace (en «Personal» eres siempre Test
