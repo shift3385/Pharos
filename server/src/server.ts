@@ -1,6 +1,7 @@
 import { env, startupWarnings } from "./config/env.js";
 import { createPool } from "./db/pool.js";
 import { runMigrations } from "./db/migrate.js";
+import { DatabaseSetupError, ensureDatabase } from "./db/ensureDatabase.js";
 import { buildApp } from "./app.js";
 import { createSyncRepository } from "./modules/sync/sync.repository.js";
 import { tlsWarnings } from "./modules/security/httpsOnly.js";
@@ -13,6 +14,8 @@ for (const warning of [...startupWarnings(env), ...tlsWarnings(env)]) console.wa
 const pool = createPool(env.DATABASE_URL);
 
 try {
+  const db = await ensureDatabase(env.DATABASE_URL);
+  if (db.created) console.log(`Created the database "${db.name}" (it did not exist).`);
   const ran = await runMigrations(pool);
   if (ran.length > 0) {
     console.log(`Applied ${ran.length} migration(s): ${ran.join(", ")}`);
@@ -37,7 +40,8 @@ try {
     timer.unref();
   }
 } catch (error) {
-  console.error("Failed to start Pharos API:", error);
+  if (error instanceof DatabaseSetupError) console.error(`Failed to start Pharos API.\n${error.message}`);
+  else console.error("Failed to start Pharos API:", error);
   await pool.end();
   process.exit(1);
 }
