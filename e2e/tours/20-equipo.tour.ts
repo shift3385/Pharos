@@ -535,4 +535,22 @@ chapter("equipo", () => {
       await dismissConfirm();
     },
   });
+
+  step("eliminar-workspace", {
+    title: "Eliminar un workspace compartido",
+    caption:
+      "«Eliminar workspace», al final de «Miembros y roles», solo lo ve un Test Manager de un workspace compartido. Pide confirmación: todos sus miembros dejan de verlo, la copia de cada equipo se borra en su próxima sincronización y sus invitaciones dejan de valer. No se puede deshacer, y Pharos solo lo elimina si ya no tiene proyectos. Aquí Liomar cancela: «Equipo QA» todavía tiene el proyecto «Pharos».",
+    covers: ["dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx"],
+    shot: { element: ASK },
+    run: async () => {
+      await openMembers();
+      const button = byTestId("workspace-delete");
+      await button.scrollIntoView({ block: "center" });
+      await button.click();
+      await expect($(ASK)).toBeDisplayed();
+    },
+    after: async () => {
+      await dismissConfirm();
+    },
+  });
 });
