@@ -68,20 +68,16 @@ El capítulo 20 explica con detalle qué puede hacer cada rol.
 
 ## Qué capítulos te interesan
 
-Todos empiezan por los capítulos 1 a 3: entrar, moverse por la aplicación y la
-pantalla de inicio. Después, según lo que haces:
+El manual se organiza en cinco partes. Cada número lleva a su capítulo; al
+pasar el ratón por encima se ve su nombre.
 
-| Si eres… | Lee sobre todo |
-| --- | --- |
-| Test Manager, o trabajas solo | 4. Proyectos · 5. Plan de pruebas · 6. Tablero · 13. Trazabilidad · 14. Ajustes del proyecto · 20. Trabajo en equipo · 21. Integraciones |
-| Test Analyst | 7. Requisitos · 8. Casos de prueba · 9. Ciclos de prueba · 10. Ejecuciones e importación de resultados · 11. Ejecución manual · 12. Defectos · 16. Evidencias · 17. Asistente de IA |
-| Automation Engineer | 8. Casos de prueba · 9. Ciclos de prueba · 10. Ejecuciones e importación de resultados · 12. Defectos · 21. Integraciones |
-| Product Owner | 7. Requisitos · 12. Defectos · 13. Trazabilidad |
-| Viewer | 3. Inicio · 13. Trazabilidad |
-| Administrador del servidor | 15. Administración · 20. Trabajo en equipo |
-
-Para todos: el capítulo 18 si usas Pharos en una pantalla estrecha o en el
-móvil, y el 19 si algo sale mal.
+| Parte | Capítulos | Para quién |
+| --- | --- | --- |
+| Primeros pasos | [[1]] · [[2]] · [[3]] · [[18]] · [[19]] | Todos, también el Viewer |
+| Organizar el proyecto | [[4]] · [[5]] · [[6]] · [[14]] | Test Manager, o quien trabaja solo |
+| Diseñar las pruebas | [[7]] · [[8]] · [[13]] · [[17]] | Test Analyst; el Product Owner, sobre todo el 7 y el 13; el Automation Engineer, el 8 |
+| Ejecutar y registrar | [[9]] · [[10]] · [[11]] · [[12]] · [[16]] | Test Analyst y Automation Engineer; el Product Owner, el 12 |
+| Equipo y servidor | [[15]] · [[20]] · [[21]] | Test Manager y administrador del servidor; el Automation Engineer, el 21 |
 
 ## Lo que se da por sabido
 
@@ -108,8 +104,10 @@ el móvil, consejos y «Véase también».
 
 **Convenciones:**
 
-- Entre comillas latinas, lo que ves en pantalla tal como aparece: «Nuevo
-  caso», «Guardar».
-- En **negrita**, lo que pulsas o lo importante de una frase.
-- Las teclas se escriben así: Ctrl+K, Intro, Esc.
-- «Menú › Opción» indica un camino: «Administración › Seguridad».
+| Así se ve | Qué significa |
+| --- | --- |
+| «Nuevo caso» | Un texto tal como aparece en pantalla |
+| **«Guardar»** | Un botón, enlace u opción que pulsas |
+| Ctrl+K, Intro, Esc | Una tecla o una combinación de teclas |
+| «Administración › Seguridad» | Un camino: abre lo primero y, dentro, lo segundo |
+| Una palabra en **negrita** | Lo importante de una frase |

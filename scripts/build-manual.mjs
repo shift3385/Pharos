@@ -220,7 +220,22 @@ const OWNER = prelim("Autor").split("\n")[0].trim();
 if (!OWNER) fail("docs/manual/fuentes/preliminares.md has no «## Autor»");
 /** The pages after the cover, before the contents. */
 const FRONT_PAGES = PRELIMS.filter((s) => s.heading !== "Autor");
-const INTRO = { id: "introduccion", file: "introduccion.md", title: "Introducción", sections: frontSections("introduccion") };
+/** «[[7]]» in a front source: a link to chapter 7 whose hover text is its
+ *  number and title, so the source never repeats (or misspells) a title. */
+function chapterRefs(md, where) {
+  return md.replace(/\[\[(\d+)\]\]/g, (_, n) => {
+    const c = MANUAL_CHAPTERS.find((ch) => ch.number === Number(n));
+    if (!c) fail(`${where}: [[${n}]] is not a chapter of the manual`);
+    return `[${c.number}](${String(c.number).padStart(2, "0")}-${c.id}.md "${c.number}. ${c.title}")`;
+  });
+}
+
+const INTRO = {
+  id: "introduccion",
+  file: "introduccion.md",
+  title: "Introducción",
+  sections: frontSections("introduccion").map((s) => ({ ...s, body: chapterRefs(s.body, "fuentes/introduccion.md") })),
+};
 
 // ---- Keyboard appendix (MAN-03) ---------------------------------------------------------
 
@@ -453,7 +468,10 @@ function htmlDocument(body) {
 /** Rewrites a relative Markdown link of a source (from docs/manual/) for the
  *  PDF (a `file:` URL is a capture: the cut-outs' SVG `<image href>`). */
 function absoluteLinks(html) {
+  // A link to a chapter (or the introduction) of the manual jumps to its page.
+  const inBook = new Map([[INTRO.file, INTRO.id], ...MANUAL_CHAPTERS.map((c) => [docName(c), c.id])]);
   return html.replace(/href="(?!https?:|#|mailto:|file:)([^"]+)"/g, (_, href) => {
+    if (inBook.has(href)) return `href="#cap-${inBook.get(href)}"`;
     const target = relative(repoDir, join(repoManualDir, href)).replaceAll("\\", "/");
     return `href="${REPO_URL}/${target}"`;
   });

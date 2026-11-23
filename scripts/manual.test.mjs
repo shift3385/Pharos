@@ -599,3 +599,8 @@ test("the front matter sources give the cover's owner, the pages before the cont
   for (const s of intro) assert.ok(s.body.trim(), `«${s.heading}» is not empty`);
   for (const { body } of [...prelims, ...intro]) assert.equal(leftoverTable(markdownToHtml(body)), null);
 });
+
+test("a link may carry a hover title, and a link without one is unchanged (MAN-06)", () => {
+  assert.equal(inline('[7](07-requisitos.md "7. Requisitos")'), '<a href="07-requisitos.md" title="7. Requisitos">7</a>');
+  assert.equal(inline("[guía](../guia-beta.md)"), '<a href="../guia-beta.md">guía</a>');
+});
