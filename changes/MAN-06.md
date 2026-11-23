@@ -7,3 +7,7 @@ section: Añadido
   legal, y antes del capítulo 1 hay una introducción sin número: qué es Pharos, las dos
   formas de usarlo (escritorio o navegador), qué cubre el manual, a quién va dirigido,
   qué capítulos le interesan a cada rol y cómo leerlo (MAN-06).
+- **«Soporte y contacto» y un glosario al final del manual**: después del capítulo 21, qué
+  datos tener a mano para informar de un fallo (versión, pasos, captura y el diagnóstico) y
+  qué no enviar nunca; y el «Apéndice B. Glosario», con 60 términos en palabras del lector,
+  cada uno con enlace al capítulo que lo explica. Los atajos pasan a ser el «Apéndice A».

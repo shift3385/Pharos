@@ -230,16 +230,23 @@ function chapterRefs(md, where) {
   });
 }
 
-const INTRO = {
-  id: "introduccion",
-  file: "introduccion.md",
-  title: "Introducción",
-  sections: frontSections("introduccion").map((s) => ({ ...s, body: chapterRefs(s.body, "fuentes/introduccion.md") })),
-};
+/** An unnumbered part of the book, written as «##» sections in fuentes/<id>.md. */
+const bookPart = (id, file, title) => ({
+  id,
+  file,
+  title,
+  sections: frontSections(id).map((s) => ({ ...s, body: chapterRefs(s.body, `fuentes/${id}.md`) })),
+});
+/** Before chapter 1 (MAN-06). */
+const INTRO = bookPart("introduccion", "introduccion.md", "Introducción");
+/** After the last chapter, before the appendices (MAN-06). */
+const SUPPORT = bookPart("soporte", "soporte.md", "Soporte y contacto");
+/** The reader's glossary, the last appendix (MAN-06). */
+const GLOSSARY = bookPart("glosario", "B-glosario.md", "Apéndice B. Glosario");
 
 // ---- Keyboard appendix (MAN-03) ---------------------------------------------------------
 
-const APPENDIX = { id: "atajos", file: "A-atajos-de-teclado.md", title: "Apéndice. Atajos de teclado" };
+const APPENDIX = { id: "atajos", file: "A-atajos-de-teclado.md", title: "Apéndice A. Atajos de teclado" };
 const APPENDIX_INTRO =
   "Todos los atajos del manual, capítulo a capítulo. Las letras de una pantalla (por ejemplo, P, F, B y S del ejecutor) solo actúan cuando no estás escribiendo en un campo.";
 
@@ -290,7 +297,7 @@ function chapterMarkdown(c, steps) {
   const nav = [
     i > 0 ? `← [${MANUAL_CHAPTERS[i - 1].title}](${docName(MANUAL_CHAPTERS[i - 1])})` : `← [${INTRO.title}](${INTRO.file})`,
     "[Índice](README.md)",
-    i < MANUAL_CHAPTERS.length - 1 ? `[${MANUAL_CHAPTERS[i + 1].title}](${docName(MANUAL_CHAPTERS[i + 1])}) →` : null,
+    i < MANUAL_CHAPTERS.length - 1 ? `[${MANUAL_CHAPTERS[i + 1].title}](${docName(MANUAL_CHAPTERS[i + 1])}) →` : `[${SUPPORT.title}](${SUPPORT.file}) →`,
   ].filter(Boolean);
   lines.push("---", "", nav.join(" · "), "");
   return lines.join("\n");
@@ -311,7 +318,7 @@ function indexMarkdown(data, byChapter) {
     "**El ejemplo.** Liomar Rodríguez, responsable de QA, prueba la propia aplicación Pharos: su proyecto «Pharos» recorre todo el manual, desde el plan de pruebas hasta los defectos. En los capítulos de equipo aparece su compañero de QA Jorge L. Meneses Yero y, en la administración del servidor, la cuenta «Administrador». Las tres cuentas (`liomar.qa@pharos.test`, `jorge.meneses@pharos.test` y `admin@pharos.test`) son de prueba.",
     "",
     `- **PDF:** \`docs/manual/${PDF_NAME}\` tras \`npm run manual\` o \`npm run manual:build\` (no se versiona); en el CI, el artefacto \`manual\` de \`main\` y, en cada versión, el artefacto del instalador (flujo «Installer»), que lo incluye.`,
-    "- **Guía de pruebas de la beta:** [guia-beta.md](../guia-beta.md) · **Glosario:** [GLOSARIO.md](../GLOSARIO.md) · **Línea de comandos:** [cli.md](../cli.md) · **API:** [api-v1.md](../api-v1.md)",
+    "- **Guía de pruebas de la beta:** [guia-beta.md](../guia-beta.md) · **Glosario:** [Apéndice B](B-glosario.md) · **Línea de comandos:** [cli.md](../cli.md) · **API:** [api-v1.md](../api-v1.md)",
     "- **Revisión de cada regeneración:** [REVIEW.md](REVIEW.md)",
     "",
     ...FRONT_PAGES.flatMap(({ heading, body }) => [`## ${heading}`, "", body, ""]),
@@ -325,20 +332,23 @@ function indexMarkdown(data, byChapter) {
     const pending = c.status === "pending" ? " — *pendiente*" : "";
     lines.push(`${c.number}. [${c.title}](${docName(c)})${pending} (${steps.length} pasos)`);
   }
-  lines.push("", `- [${APPENDIX.title}](${APPENDIX.file})`, "");
+  lines.push("", ...[SUPPORT, APPENDIX, GLOSSARY].map((p) => `- [${p.title}](${p.file})`), "");
   return lines.join("\n");
 }
 
-function introMarkdown() {
+/** A book part's .md, with links to what comes before and after it
+ *  (`prev`, `next`: { title, file } or null). */
+function partMarkdown(part, prev, next) {
+  const nav = [prev ? `← [${prev.title}](${prev.file})` : null, "[Índice](README.md)", next ? `[${next.title}](${next.file}) →` : null];
   return [
-    "<!-- Generado por `npm run manual` desde docs/manual/fuentes/introduccion.md. No lo edites a mano: edita la fuente. -->",
+    `<!-- Generado por \`npm run manual\` desde docs/manual/fuentes/${part.id}.md. No lo edites a mano: edita la fuente. -->`,
     "",
-    `# ${INTRO.title}`,
+    `# ${part.title}`,
     "",
-    ...INTRO.sections.flatMap(({ heading, body }) => [`## ${heading}`, "", body, ""]),
+    ...part.sections.flatMap(({ heading, body }) => [`## ${heading}`, "", body, ""]),
     "---",
     "",
-    `[Índice](README.md) · [${MANUAL_CHAPTERS[0].title}](${docName(MANUAL_CHAPTERS[0])}) →`,
+    nav.filter(Boolean).join(" · "),
     "",
   ].join("\n");
 }
@@ -354,7 +364,7 @@ function appendixMarkdown() {
     appendixBody(),
     "---",
     "",
-    "[Índice](README.md)",
+    `← [${SUPPORT.title}](${SUPPORT.file}) · [Índice](README.md) · [${GLOSSARY.title}](${GLOSSARY.file}) →`,
     "",
   ].join("\n");
 }
@@ -406,6 +416,9 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-
 .front section { break-after: page; }
 /* A section of the «Introducción» is never split between two pages. */
 .intro-part { break-inside: avoid; }
+/* Apéndice B: each entry stays whole; a letter never ends a page alone. */
+.glossary p { break-inside: avoid; margin: 0 0 2.2mm; }
+.glossary h2 { margin-top: 4mm; }
 .front h1 { font-size: 16pt; color: var(--color-navy-900); margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1mm solid var(--color-accent); }
 .front p { margin: 0 0 2.5mm; }
 .toc h1, .chapter h1 { font-size: 22pt; color: var(--color-navy-900); margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 1.5mm solid var(--color-accent); }
@@ -468,8 +481,8 @@ function htmlDocument(body) {
 /** Rewrites a relative Markdown link of a source (from docs/manual/) for the
  *  PDF (a `file:` URL is a capture: the cut-outs' SVG `<image href>`). */
 function absoluteLinks(html) {
-  // A link to a chapter (or the introduction) of the manual jumps to its page.
-  const inBook = new Map([[INTRO.file, INTRO.id], ...MANUAL_CHAPTERS.map((c) => [docName(c), c.id])]);
+  // A link to a chapter or another part of the manual jumps to its page.
+  const inBook = new Map([...[INTRO, SUPPORT, APPENDIX, GLOSSARY].map((p) => [p.file, p.id]), ...MANUAL_CHAPTERS.map((c) => [docName(c), c.id])]);
   return html.replace(/href="(?!https?:|#|mailto:|file:)([^"]+)"/g, (_, href) => {
     if (inBook.has(href)) return `href="#cap-${inBook.get(href)}"`;
     const target = relative(repoDir, join(repoManualDir, href)).replaceAll("\\", "/");
@@ -573,9 +586,16 @@ function frontHtml() {
 }
 
 /** The «Introducción»: after the contents, before chapter 1, with no number. */
-function introHtml() {
-  const parts = INTRO.sections.map(({ heading, body }) => `<div class="intro-part"><h2>${escapeHtml(heading)}</h2>${markdownToHtml(body)}</div>`);
-  return absoluteLinks(`<section class="chapter" id="cap-${INTRO.id}"><h1>${escapeHtml(INTRO.title)}</h1>${parts.join("\n")}</section>`);
+/** An unnumbered part as a section of the book. `whole`: each «##» section
+ *  stays on one page (short sections); the glossary only keeps each entry whole. */
+function partHtml(part, { whole = true, className = "" } = {}) {
+  const parts = part.sections.map(({ heading, body }) => {
+    const inner = `<h2>${escapeHtml(heading)}</h2>${markdownToHtml(body)}`;
+    return whole ? `<div class="intro-part">${inner}</div>` : inner;
+  });
+  return absoluteLinks(
+    `<section class="chapter${className ? ` ${className}` : ""}" id="cap-${part.id}"><h1>${escapeHtml(part.title)}</h1>${parts.join("\n")}</section>`,
+  );
 }
 
 /** The contents: every chapter and step is a link to its page, with the page
@@ -594,9 +614,8 @@ function tocHtml(byChapter, pages) {
     const pending = c.status === "pending" ? " <em>(pendiente)</em>" : "";
     return `<li class="chap"><a href="#cap-${c.id}"><span class="t">${c.number}. ${escapeHtml(c.title)}${pending}</span><span class="p">${num(`cap-${c.id}`)}</span></a></li>${subs}`;
   }).join("\n");
-  const appendix = `<li class="chap"><a href="#cap-${APPENDIX.id}"><span class="t">${escapeHtml(APPENDIX.title)}</span><span class="p">${num(`cap-${APPENDIX.id}`)}</span></a></li>`;
-  const intro = `<li class="chap"><a href="#cap-${INTRO.id}"><span class="t">${escapeHtml(INTRO.title)}</span><span class="p">${num(`cap-${INTRO.id}`)}</span></a></li>`;
-  return `<section class="toc"><h1>Contenido</h1><ol>${intro}\n${rows}\n${appendix}</ol></section>`;
+  const row = (p) => `<li class="chap"><a href="#cap-${p.id}"><span class="t">${escapeHtml(p.title)}</span><span class="p">${num(`cap-${p.id}`)}</span></a></li>`;
+  return `<section class="toc"><h1>Contenido</h1><ol>${row(INTRO)}\n${rows}\n${[SUPPORT, APPENDIX, GLOSSARY].map(row).join("")}</ol></section>`;
 }
 
 function edgePath() {
@@ -635,7 +654,13 @@ function buildPdf(data, byChapter) {
   // Profiles an earlier build could not delete (Edge still held them).
   sweepProfiles(profilesDir);
   const front = frontHtml();
-  const body = [introHtml(), ...MANUAL_CHAPTERS.map((c) => chapterHtml(c, byChapter.get(c.id) ?? [])), appendixHtml()].join("\n");
+  const body = [
+    partHtml(INTRO),
+    ...MANUAL_CHAPTERS.map((c) => chapterHtml(c, byChapter.get(c.id) ?? [])),
+    partHtml(SUPPORT),
+    appendixHtml(),
+    partHtml(GLOSSARY, { whole: false, className: "glossary" }),
+  ].join("\n");
   const head = (toc) => coverHtml(data) + front + toc;
   // A Markdown table that reached the PDF as text (NC-044): never print it.
   const raw = leftoverTable(body);
@@ -650,7 +675,7 @@ function buildPdf(data, byChapter) {
   writeFileSync(draftHtml, htmlDocument(head(tocHtml(byChapter, null)) + body));
   printPdf(draftHtml, draftPdf);
   const pages = new Map([...pdfNamedDests(readFileSync(draftPdf))].map(([id, i]) => [id, i + 1]));
-  const missing = [INTRO.id, ...MANUAL_CHAPTERS.map((c) => c.id), APPENDIX.id].filter((id) => !pages.has(`cap-${id}`));
+  const missing = [INTRO.id, ...MANUAL_CHAPTERS.map((c) => c.id), SUPPORT.id, APPENDIX.id, GLOSSARY.id].filter((id) => !pages.has(`cap-${id}`));
   if (missing.length > 0) fail(`no page found for chapter(s) ${missing.join(", ")} in the draft PDF`);
   // Pass 2: the same book with the real numbers (same width, so same pages).
   const html = join(buildDir, "manual.html");
@@ -695,16 +720,23 @@ for (const c of MANUAL_CHAPTERS) {
   if (named.length) fail(`chapter ${c.id} names another person or account: ${[...new Set(named)].join(", ")}`);
   writeFileSync(join(manualDir, docName(c)), md);
 }
-const intro = introMarkdown();
+const intro = partMarkdown(INTRO, null, { title: MANUAL_CHAPTERS[0].title, file: docName(MANUAL_CHAPTERS[0]) });
+const last = MANUAL_CHAPTERS.at(-1);
+const support = partMarkdown(SUPPORT, { title: last.title, file: docName(last) }, APPENDIX);
+const glossary = partMarkdown(GLOSSARY, APPENDIX, null);
 const index = indexMarkdown(data, byChapter);
 for (const [name, md] of [
   [INTRO.file, intro],
+  [SUPPORT.file, support],
+  [GLOSSARY.file, glossary],
   ["README.md", index],
 ]) {
   const named = foreignNames(md);
   if (named.length) fail(`${name} names another person or account: ${[...new Set(named)].join(", ")}`);
 }
 writeFileSync(join(manualDir, INTRO.file), intro);
+writeFileSync(join(manualDir, SUPPORT.file), support);
+writeFileSync(join(manualDir, GLOSSARY.file), glossary);
 writeFileSync(join(manualDir, APPENDIX.file), appendixMarkdown());
 writeFileSync(join(manualDir, "README.md"), index);
 console.log(`› Markdown: ${relative(repoDir, manualDir).replaceAll("\\", "/")}/ (${MANUAL_CHAPTERS.length} chapters, ${data.steps.length} steps)`);

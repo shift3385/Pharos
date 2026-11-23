@@ -11,7 +11,7 @@ Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es tamb
 **El ejemplo.** Liomar Rodríguez, responsable de QA, prueba la propia aplicación Pharos: su proyecto «Pharos» recorre todo el manual, desde el plan de pruebas hasta los defectos. En los capítulos de equipo aparece su compañero de QA Jorge L. Meneses Yero y, en la administración del servidor, la cuenta «Administrador». Las tres cuentas (`liomar.qa@pharos.test`, `jorge.meneses@pharos.test` y `admin@pharos.test`) son de prueba.
 
 - **PDF:** `docs/manual/Pharos-manual-de-usuario.pdf` tras `npm run manual` o `npm run manual:build` (no se versiona); en el CI, el artefacto `manual` de `main` y, en cada versión, el artefacto del instalador (flujo «Installer»), que lo incluye.
-- **Guía de pruebas de la beta:** [guia-beta.md](../guia-beta.md) · **Glosario:** [GLOSARIO.md](../GLOSARIO.md) · **Línea de comandos:** [cli.md](../cli.md) · **API:** [api-v1.md](../api-v1.md)
+- **Guía de pruebas de la beta:** [guia-beta.md](../guia-beta.md) · **Glosario:** [Apéndice B](B-glosario.md) · **Línea de comandos:** [cli.md](../cli.md) · **API:** [api-v1.md](../api-v1.md)
 - **Revisión de cada regeneración:** [REVIEW.md](REVIEW.md)
 
 ## Control de versiones
@@ -69,4 +69,6 @@ propias licencias. Sus avisos de copyright están en
 20. [Trabajo en equipo](20-equipo.md) (24 pasos)
 21. [Integraciones](21-integraciones.md) (14 pasos)
 
-- [Apéndice. Atajos de teclado](A-atajos-de-teclado.md)
+- [Soporte y contacto](soporte.md)
+- [Apéndice A. Atajos de teclado](A-atajos-de-teclado.md)
+- [Apéndice B. Glosario](B-glosario.md)

@@ -281,4 +281,4 @@ según el idioma de Windows (o `--lang es`).
 
 ---
 
-← [Trabajo en equipo](20-equipo.md) · [Índice](README.md)
+← [Trabajo en equipo](20-equipo.md) · [Índice](README.md) · [Soporte y contacto](soporte.md) →

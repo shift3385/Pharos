@@ -1,6 +1,6 @@
 <!-- Generado por `npm run manual` desde las secciones «Atajos de teclado» de docs/manual/fuentes/. No lo edites a mano. -->
 
-# Apéndice. Atajos de teclado
+# Apéndice A. Atajos de teclado
 
 Todos los atajos del manual, capítulo a capítulo. Las letras de una pantalla (por ejemplo, P, F, B y S del ejecutor) solo actúan cuando no estás escribiendo en un campo.
 
@@ -262,4 +262,4 @@ funcionan «?» y Ctrl+Mayús+N.
 
 ---
 
-[Índice](README.md)
+← [Soporte y contacto](soporte.md) · [Índice](README.md) · [Apéndice B. Glosario](B-glosario.md) →

@@ -37,7 +37,8 @@ partes del plan; nada de lo que propone se guarda sin que lo aceptes.
 Este manual explica, pantalla a pantalla, cómo se **usa** Pharos: entrar,
 moverse por la aplicación y trabajar en cada parte, del plan de pruebas a las
 integraciones. También dice qué hacer cuando algo no sale y recoge todos los
-atajos de teclado en un apéndice.
+atajos de teclado y un glosario en dos apéndices. Al final, «Soporte y
+contacto» dice a quién escribir si algo falla y qué incluir.
 
 No cubre la instalación de la app, los requisitos del equipo ni la puesta en
 marcha de un servidor: eso va en el manual de instalación y despliegue. Si la

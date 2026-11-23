@@ -137,8 +137,8 @@ test("the keyboard appendix gathers each chapter's table, in order, skipping cha
 
 test("every chapter source has its «Atajos de teclado» table, so the appendix covers the whole manual (MAN-03)", () => {
   const dir = join(repoDir, "docs", "manual", "fuentes");
-  // The front matter (MAN-06) is not a chapter: it has no keys.
-  const front = new Set(["preliminares.md", "introduccion.md"]);
+  // The parts outside the chapters (MAN-06) have no keys.
+  const front = new Set(["preliminares.md", "introduccion.md", "soporte.md", "glosario.md"]);
   const without = readdirSync(dir)
     .filter((f) => f.endsWith(".md") && !front.has(f))
     .filter((f) => !parseSource(readFileSync(join(dir, f), "utf8")).keys.includes("| Tecla"));
@@ -603,4 +603,23 @@ test("the front matter sources give the cover's owner, the pages before the cont
 test("a link may carry a hover title, and a link without one is unchanged (MAN-06)", () => {
   assert.equal(inline('[7](07-requisitos.md "7. Requisitos")'), '<a href="07-requisitos.md" title="7. Requisitos">7</a>');
   assert.equal(inline("[guía](../guia-beta.md)"), '<a href="../guia-beta.md">guía</a>');
+});
+
+test("the glossary (Apéndice B) is one «##» per letter, in order, each entry a bold term with valid chapter links (MAN-06)", () => {
+  const letters = parseSource(readFileSync(join(repoDir, "docs", "manual", "fuentes", "glosario.md"), "utf8")).extra;
+  const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terms = [];
+  for (const { heading, body } of letters) {
+    assert.match(heading, /^[A-ZÑ]$/, `«${heading}» is one capital letter`);
+    for (const entry of body.split(/\n\s*\n/)) {
+      const term = /^\*\*(.+?)\.\*\*\s/.exec(entry)?.[1];
+      assert.ok(term, `an entry under ${heading} starts with its term in bold: «${entry.slice(0, 40)}»`);
+      assert.equal(plain(term)[0], plain(heading), `«${term}» is under ${heading}`);
+      for (const [, n] of entry.matchAll(/\[\[(\d+)\]\]/g)) assert.ok(Number(n) >= 1 && Number(n) <= 21, `«${term}»: [[${n}]] is a chapter`);
+      terms.push(term);
+    }
+  }
+  assert.ok(terms.length >= 40, "the glossary has its terms");
+  const sorted = [...terms].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+  assert.deepEqual(terms, sorted, "the terms are in alphabetical order");
 });
