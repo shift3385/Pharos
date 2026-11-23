@@ -40,6 +40,20 @@ Un cambio está hecho cuando se cumplen todas estas condiciones, con evidencia:
 - [ ] El commit sigue Conventional Commits, en inglés, y no cambia la versión (eso solo ocurre en un commit de release).
 - [ ] La CI del PR está en verde (los checks de `.github/workflows/ci.yml`).
 
+## Entregables
+
+**El responsable recibe siempre la última versión en `deliverables/`.** Es una
+ley del proyecto desde el 2026-11-23. La carpeta está en la raíz del checkout
+principal, no se versiona (su propio `.gitignore` lo ignora todo) y contiene
+solo lo último:
+
+- **El instalador** de la última versión compilada (`Pharos_<versión>_x64-setup.exe`).
+- **El manual de usuario en PDF**, cada vez que se regenera:
+  `Pharos-<versión>-manual-de-usuario-<fecha>.pdf`.
+
+Cada entrega nueva sustituye a la anterior del mismo tipo: los instaladores y
+los manuales viejos se borran de la carpeta. Nada más se guarda en ella.
+
 ## Integración continua y ramas
 
 - Cada PR y cada push a `main` pasan los checks de CI: `client`, `rust`,
