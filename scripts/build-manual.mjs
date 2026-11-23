@@ -319,7 +319,7 @@ function indexMarkdown(data, byChapter) {
     "",
     `- **PDF:** \`docs/manual/${PDF_NAME}\` tras \`npm run manual\` o \`npm run manual:build\` (no se versiona); en el CI, el artefacto \`manual\` de \`main\` y, en cada versión, el artefacto del instalador (flujo «Installer»), que lo incluye.`,
     "- **Guía de pruebas de la beta:** [guia-beta.md](../guia-beta.md) · **Glosario:** [Apéndice B](B-glosario.md) · **Línea de comandos:** [cli.md](../cli.md) · **API:** [api-v1.md](../api-v1.md)",
-    "- **Revisión de cada regeneración:** [REVIEW.md](REVIEW.md)",
+    "- **Revisión de cada regeneración:** [REVIEW.md](REVIEW.md) · **Guía de estilo:** [ESTILO.md](ESTILO.md)",
     "",
     ...FRONT_PAGES.flatMap(({ heading, body }) => [`## ${heading}`, "", body, ""]),
     "## Contenido",

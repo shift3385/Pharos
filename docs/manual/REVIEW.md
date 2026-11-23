@@ -68,6 +68,9 @@ tener una explicación.
 
 ## Textos
 
+- [ ] El texto sigue la [guía de estilo](ESTILO.md): «Para qué sirve» corto,
+      con lo que aprendes en el capítulo; el detalle en los pasos; las
+      definiciones en el glosario.
 - [ ] Cada pie de paso describe lo que muestra su captura, en español, en
       segunda persona y con los nombres de la interfaz entre «comillas».
 - [ ] **El pie explica para qué**, no solo qué botón pulsar: el propósito del

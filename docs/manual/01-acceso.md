@@ -4,45 +4,15 @@
 
 ## Para qué sirve
 
-Pharos guarda tus datos cifrados en tu equipo y los sincroniza con un servidor
-cuando hay conexión. Para eso necesitas una cuenta: con ella entras, queda
+Para usar Pharos necesitas una cuenta. Con ella entras en la aplicación, queda
 registrado quién hizo cada cambio y tus proyectos llegan a tus otros equipos.
 
-Tu cuenta tiene dos nombres:
+En este capítulo aprendes a:
 
-- El **alias** es el nombre con el que Pharos te nombra: el menú lateral, el
-  menú de usuario, los miembros de un workspace, las revisiones y los avisos.
-- El **nombre oficial** (nombre y apellidos) queda guardado en tu perfil.
-
-Si olvidas la contraseña, entras con uno de tus **códigos de recuperación de
-la cuenta**: diez códigos de un solo uso que Pharos te enseña una sola vez, al
-crear la cuenta. Guárdalos bien. Si el servidor de tu equipo tiene configurado
-el envío de correo, también puedes pedir un enlace para elegir una contraseña
-nueva. No los confundas con la clave de recuperación de la base local, que
-sirve para abrir tus datos en un equipo nuevo (capítulo 15).
-
-**El servidor.** En la app de escritorio, encima del correo aparece
-«Servidor: …», el servidor al que se envían tu correo y tu contraseña.
-
-- Si trabajas solo en tu equipo, dice «Este equipo» y la dirección del servidor
-  que corre en él.
-- Para trabajar con tu equipo, pulsa **«Cambiar»** y escribe la dirección que
-  te dé quien administra Pharos, por ejemplo `https://pharos.miempresa.com`.
-  - Pharos comprueba el servidor antes de guardarlo. Si algo falla, el
-    servidor anterior sigue elegido.
-  - Un candado indica que la conexión va cifrada.
-  - «Usados en este equipo» lista los servidores en los que ya entraste.
-- Solo se puede cambiar con la sesión cerrada. Una vez dentro, el menú de
-  usuario dice «Conectado a …».
-- Cada servidor tiene sus propias cuentas, y los datos de una cuenta en este
-  equipo no se mezclan con los de otro servidor.
-
-En la versión web no aparece: su servidor es el que la sirve.
-
-En este manual, el proyecto que se prueba es **la propia aplicación Pharos**.
-Lo recorre **Liomar Rodríguez**, responsable de QA de Pharos, con su cuenta
-«Liomar QA». Los proyectos y los datos son solo un ejemplo: en tu caso verás
-los tuyos.
+- entrar y salir de Pharos, y elegir el servidor al que te conectas;
+- crear tu cuenta y guardar tus códigos de recuperación;
+- recuperar el acceso si olvidas la contraseña;
+- cambiar tu perfil: el alias, el nombre, la contraseña y tus preferencias.
 
 ## Paso a paso
 
@@ -57,6 +27,11 @@ Al abrir Pharos sin una sesión iniciada aparece «Iniciar sesión». A la izqui
 Encima del correo, la línea «Servidor» dice adónde van tu correo y tu contraseña; si trabajas solo en tu equipo, «Este equipo» y la dirección de tu servidor local. «Cambiar» abre «Servidor», donde escribes la dirección https:// que te dé quien administra Pharos y pulsas «Conectar»: Pharos comprueba el servidor antes de quedarse con él. Si ya entraste en otros, «Usados en este equipo» los lista para elegirlos con un clic. «Cancelar» o Esc vuelven sin cambiar nada. En la versión web no aparece: su servidor es el que la sirve.
 
 ![El servidor al que te conectas](img/acceso/02-servidor.png)
+
+El servidor solo se cambia con la sesión cerrada. Si la comprobación falla,
+sigue elegido el anterior, y un candado indica que la conexión va cifrada.
+Cada servidor tiene sus propias cuentas: los datos de una cuenta en este
+equipo no se mezclan con los de otro servidor.
 
 ### 1.3. Elegir el idioma antes de entrar
 
@@ -317,7 +292,8 @@ Al final de «Mi perfil», «Preferencias» guarda el idioma y el tema: claro, o
 ## Véase también
 
 - [Guía de pruebas de la beta](../guia-beta.md), apartado 2 «Antes de empezar».
-- [Glosario](../GLOSARIO.md): «Alias / nombre para mostrar», «Nombre oficial», «Elaborado por / Autor».
+- [Apéndice B. Glosario](B-glosario.md): «Alias», «Nombre oficial», «Código de
+  recuperación de la cuenta», «Servidor».
 - Capítulo 2, «La aplicación de un vistazo»: el menú lateral, la barra
   superior y el menú de usuario.
 - Capítulo 19, «Si algo sale mal»: si la base de datos local no abre.
