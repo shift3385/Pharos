@@ -275,7 +275,8 @@ function chapterMarkdown(c, steps) {
   if (c.status === "pending") {
     lines.push(`> **Capítulo pendiente.** ${c.pending}`, "");
   }
-  if (src.purpose) lines.push("## Para qué sirve", "", src.purpose, "");
+  // The chapter opens with its lead (fuentes «## Para qué sirve»), without a heading (ESTILO.md).
+  if (src.purpose) lines.push(src.purpose, "");
   if (steps.length > 0) {
     lines.push("## Paso a paso", "");
     for (const s of steps) {
@@ -465,6 +466,9 @@ p, li { orphans: 3; widows: 3; }
 /* A lead-in (fuentes «### Antes del paso <id>») stays with its step. */
 .note.lead { break-inside: avoid; break-after: avoid; margin: 0 0 4mm; }
 .pending { background: #fdf3e2; border-left: 1.2mm solid var(--color-accent); padding: 2mm 3mm; border-radius: 1mm; margin: 2mm 0; }
+/* A chapter's lead: no heading, a little larger, a rule before «Paso a paso» (ESTILO.md). */
+.lead { font-size: 11.5pt; color: var(--color-navy-900); padding-bottom: 3mm; margin-bottom: 2mm; border-bottom: 0.3mm solid var(--color-border); }
+.lead ul { margin-bottom: 0; }
 .tips { background: var(--color-surface-2); padding: 1mm 4mm; border-radius: 2mm; }
 .md-table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; font-size: 9.5pt; break-inside: avoid; }
 .md-table th, .md-table td { text-align: left; vertical-align: top; padding: 1.2mm 2mm; border-bottom: 0.2mm solid var(--color-border); }
@@ -539,7 +543,7 @@ function chapterHtml(c, steps) {
   const src = source(c);
   const parts = [`<section class="chapter" id="cap-${c.id}"><h1><span class="num">${c.number}.</span>${escapeHtml(c.title)}</h1>`];
   if (c.status === "pending") parts.push(`<div class="pending"><strong>Capítulo pendiente.</strong> ${escapeHtml(c.pending)}</div>`);
-  if (src.purpose) parts.push(`<h2>Para qué sirve</h2>${markdownToHtml(src.purpose)}`);
+  if (src.purpose) parts.push(`<div class="lead">${markdownToHtml(src.purpose)}</div>`);
   if (steps.length > 0) parts.push("<h2>Paso a paso</h2>");
   // Consecutive steps of one `group` (a before/after pair) print side by side.
   for (let i = 0; i < steps.length; i++) {

@@ -2,8 +2,6 @@
 
 # 9. Ciclos de prueba
 
-## Para qué sirve
-
 Un **ciclo de prueba** reúne los casos que se van a ejecutar en una ronda
 concreta (una regresión, un sprint, una versión candidata), contra una
 **build** y un **entorno**, y en unas **configuraciones** (por ejemplo, Chrome

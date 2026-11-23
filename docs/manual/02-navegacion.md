@@ -2,8 +2,6 @@
 
 # 2. La aplicación de un vistazo
 
-## Para qué sirve
-
 Antes de entrar en cada tarea, conviene conocer lo que todas las pantallas de
 Pharos tienen en común: el **menú lateral**, la **barra superior** y el
 **contenido**. Con esto sabrás siempre dónde estás, cómo moverte de un proyecto

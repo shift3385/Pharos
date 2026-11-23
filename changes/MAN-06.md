@@ -11,7 +11,8 @@ section: Añadido
   datos tener a mano para informar de un fallo (versión, pasos, captura y el diagnóstico) y
   qué no enviar nunca; y el «Apéndice B. Glosario», con 60 términos en palabras del lector,
   cada uno con enlace al capítulo que lo explica. Los atajos pasan a ser el «Apéndice A».
-- **El capítulo 1 empieza por lo que vas a aprender**, en pocas líneas: el detalle del
+- **Cada capítulo abre con una entradilla sin título**, y la del capítulo 1 es el molde: dos
+  párrafos cortos y «En este capítulo aprendes a:». El detalle del
   servidor, los nombres de la cuenta y los códigos de recuperación queda en sus pasos y en
   el glosario. Una guía de estilo del manual (`docs/manual/ESTILO.md`) fija esta regla para
   los demás capítulos.

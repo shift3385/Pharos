@@ -68,8 +68,8 @@ tener una explicación.
 
 ## Textos
 
-- [ ] El texto sigue la [guía de estilo](ESTILO.md): «Para qué sirve» corto,
-      con lo que aprendes en el capítulo; el detalle en los pasos; las
+- [ ] El texto sigue la [guía de estilo](ESTILO.md): la entradilla con sus dos
+      párrafos y «En este capítulo aprendes a:»; el detalle en los pasos; las
       definiciones en el glosario.
 - [ ] Cada pie de paso describe lo que muestra su captura, en español, en
       segunda persona y con los nombres de la interfaz entre «comillas».

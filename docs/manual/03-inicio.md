@@ -2,8 +2,6 @@
 
 # 3. Inicio
 
-## Para qué sirve
-
 **Inicio** responde, al abrir Pharos, a tres preguntas de cualquier
 responsable de QA:
 

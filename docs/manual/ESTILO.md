@@ -6,10 +6,14 @@ regenere un capítulo la sigue, y [REVIEW.md](REVIEW.md) la comprueba.
 
 ## Cada cosa en su sitio
 
-- **«Para qué sirve»** responde solo a eso: dos o tres frases sobre qué es esta
-  parte de Pharos y para qué la usas, y una lista corta de lo que aprendes en
-  el capítulo («En este capítulo aprendes a: …»). Sin detalles: nada que luego
-  explique un paso.
+- **La entradilla del capítulo** (en la fuente, «## Para qué sirve») se
+  imprime sin título, justo bajo el del capítulo. Tiene siempre la misma forma,
+  la del capítulo 1:
+  1. Un párrafo de unas tres líneas: para qué sirve esta parte de Pharos.
+  2. Un párrafo de unas tres líneas: cómo se usa, a grandes rasgos.
+  3. La lista «En este capítulo aprendes a:», de tres a cinco puntos.
+
+  Sin detalles: nada que luego explique un paso, ni lo de otros capítulos.
 - **Los pasos** llevan el detalle, cuando el lector lo tiene delante en la
   captura. Lo que no cabe en el pie va en una nota del paso
   («### Paso <id>» en la fuente).

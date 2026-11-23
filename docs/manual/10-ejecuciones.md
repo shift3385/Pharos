@@ -2,8 +2,6 @@
 
 # 10. Ejecuciones e importación de resultados
 
-## Para qué sirve
-
 «Ejecuciones» reúne los **runs** del proyecto. Un run es una ejecución
 concreta de pruebas, y puede salir de tres sitios:
 

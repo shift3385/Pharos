@@ -99,9 +99,9 @@ servidor, la cuenta «Administrador». Cada capítulo usa lo que crearon los
 anteriores, así que leídos en orden se entienden mejor; también puedes ir
 directo al que necesites.
 
-**Cada capítulo** empieza por «Para qué sirve», sigue con «Paso a paso» (cada
-paso con su captura) y termina con los atajos de teclado, «Si algo no sale»,
-el móvil, consejos y «Véase también».
+**Cada capítulo** empieza con una entradilla: para qué sirve y qué aprendes en
+él. Sigue con «Paso a paso» (cada paso con su captura) y termina con los
+atajos de teclado, «Si algo no sale», el móvil, consejos y «Véase también».
 
 **Convenciones:**
 

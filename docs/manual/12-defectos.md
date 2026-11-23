@@ -2,8 +2,6 @@
 
 # 12. Defectos
 
-## Para qué sirve
-
 Un **defecto** registra algo que no funciona como se esperaba, para que se
 corrija y se pueda volver a probar. Cada defecto lleva:
 

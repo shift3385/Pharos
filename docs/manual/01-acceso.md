@@ -2,10 +2,15 @@
 
 # 1. Acceso y cuenta
 
-## Para qué sirve
-
 Para usar Pharos necesitas una cuenta. Con ella entras en la aplicación, queda
 registrado quién hizo cada cambio y tus proyectos llegan a tus otros equipos.
+La cuenta vive en un servidor: el de tu organización o uno que corre en tu
+propio equipo.
+
+La primera vez creas la cuenta, y Pharos te da unos códigos para recuperarla si
+olvidas la contraseña. Después basta con tu correo y tu contraseña, y desde tu
+perfil cambias cuando quieras cómo te nombra Pharos, la contraseña, el idioma y
+el tema.
 
 En este capítulo aprendes a:
 

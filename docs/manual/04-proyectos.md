@@ -2,8 +2,6 @@
 
 # 4. Proyectos
 
-## Para qué sirve
-
 Un **proyecto** es el producto, o la versión de un producto, que pruebas. Todo
 lo demás vive dentro de él:
 

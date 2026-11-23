@@ -2,8 +2,6 @@
 
 # 21. Integraciones
 
-## Para qué sirve
-
 Las **integraciones** dejan que otras herramientas hablen con Pharos sin abrir
 la app:
 
