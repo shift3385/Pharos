@@ -29,9 +29,6 @@ partes del plan; nada de lo que propone se guarda sin que lo aceptes.
   publicado un servidor. No hay nada que instalar: entras con la dirección que
   te den.
 
-Las dos se manejan igual; donde algo cambia, el manual lo dice. En las dos
-necesitas una cuenta (capítulo 1).
-
 ## Qué cubre este manual
 
 Este manual explica, pantalla a pantalla, cómo se **usa** Pharos: entrar,

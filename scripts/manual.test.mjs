@@ -590,9 +590,9 @@ test("the front matter sources give the cover's owner, the pages before the cont
   const prelims = read("preliminares");
   assert.deepEqual(
     prelims.map((s) => s.heading),
-    ["Responsable", "Control de versiones", "Aviso legal"],
+    ["Autor", "Control de versiones", "Aviso legal"],
   );
-  assert.match(prelims[0].body.split("\n")[0], /\S/, "«Responsable» names the owner on its first line");
+  assert.match(prelims[0].body.split("\n")[0], /\S/, "«Autor» names the owner on its first line");
   assert.ok(tableCells(prelims[1].body.split("\n")[0]).length === 4, "«Control de versiones» is a table of 4 columns");
   const intro = read("introduccion");
   assert.ok(intro.length >= 5, "the introduction has its sections");

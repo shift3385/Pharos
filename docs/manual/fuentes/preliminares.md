@@ -2,21 +2,20 @@
 
 Texto escrito a mano de lo que va antes del índice. `npm run manual:build` lo
 lleva a la portada y a las páginas siguientes del PDF, y al principio de
-`docs/manual/README.md`. «Responsable» es una sola línea con el nombre; las
+`docs/manual/README.md`. «Autor» es una sola línea con el nombre; las
 demás secciones se copian tal cual.
 
-## Responsable
+## Autor
 
 Liomar Rodríguez Guerra
 
 ## Control de versiones
 
-| Versión | Fecha | Responsable | Cambios principales |
+| Versión | Fecha | Autor | Cambios principales |
 | --- | --- | --- | --- |
 | 0.2.0 | 5 de noviembre de 2026 | Liomar Rodríguez Guerra | Primera edición: quince capítulos paso a paso con capturas de la aplicación real y PDF con portada, índice y números de página. |
 | 0.3.0-beta.1 | 12 de noviembre de 2026 | Liomar Rodríguez Guerra | Segunda edición: diecinueve capítulos recorridos flujo a flujo, con atajos de teclado, «Si algo no sale», pantallas estrechas y un apéndice con todos los atajos. Un solo ejemplo en todo el manual. |
 | 0.6.0-beta.2 | 21 de noviembre de 2026 | Liomar Rodríguez Guerra | Veintiún capítulos: se añaden «Trabajo en equipo» e «Integraciones». |
-| Próxima versión | — | Liomar Rodríguez Guerra | Partes preliminares: responsable, control de versiones, aviso legal e introducción. |
 
 ## Aviso legal
 

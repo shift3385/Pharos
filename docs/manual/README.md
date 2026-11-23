@@ -4,7 +4,7 @@
 
 Versión **0.6.0-beta.2** · generado el 22 de noviembre de 2026 a partir de las pruebas guiadas (`e2e/tours/`).
 
-**Responsable:** Liomar Rodríguez Guerra
+**Autor:** Liomar Rodríguez Guerra
 
 Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es también una prueba automática: si la aplicación cambia, `npm run manual` vuelve a recorrerla, rehace las capturas y regenera el manual (Markdown y PDF).
 
@@ -16,12 +16,11 @@ Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es tamb
 
 ## Control de versiones
 
-| Versión | Fecha | Responsable | Cambios principales |
+| Versión | Fecha | Autor | Cambios principales |
 | --- | --- | --- | --- |
 | 0.2.0 | 5 de noviembre de 2026 | Liomar Rodríguez Guerra | Primera edición: quince capítulos paso a paso con capturas de la aplicación real y PDF con portada, índice y números de página. |
 | 0.3.0-beta.1 | 12 de noviembre de 2026 | Liomar Rodríguez Guerra | Segunda edición: diecinueve capítulos recorridos flujo a flujo, con atajos de teclado, «Si algo no sale», pantallas estrechas y un apéndice con todos los atajos. Un solo ejemplo en todo el manual. |
 | 0.6.0-beta.2 | 21 de noviembre de 2026 | Liomar Rodríguez Guerra | Veintiún capítulos: se añaden «Trabajo en equipo» e «Integraciones». |
-| Próxima versión | — | Liomar Rodríguez Guerra | Partes preliminares: responsable, control de versiones, aviso legal e introducción. |
 
 ## Aviso legal
 

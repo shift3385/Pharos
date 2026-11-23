@@ -204,7 +204,7 @@ function source(chapter) {
   return existsSync(file) ? parseSource(readFileSync(file, "utf8")) : parseSource("");
 }
 
-// ---- Front matter: «Responsable», «Control de versiones», «Aviso legal» and the
+// ---- Front matter: «Autor», «Control de versiones», «Aviso legal» and the
 // unnumbered «Introducción» (fuentes/preliminares.md and fuentes/introduccion.md).
 
 /** The «## …» sections of a front source, in order: [{ heading, body }]. */
@@ -216,10 +216,10 @@ function frontSections(id) {
 
 const PRELIMS = frontSections("preliminares");
 const prelim = (heading) => PRELIMS.find((s) => s.heading === heading)?.body ?? "";
-const OWNER = prelim("Responsable").split("\n")[0].trim();
-if (!OWNER) fail("docs/manual/fuentes/preliminares.md has no «## Responsable»");
+const OWNER = prelim("Autor").split("\n")[0].trim();
+if (!OWNER) fail("docs/manual/fuentes/preliminares.md has no «## Autor»");
 /** The pages after the cover, before the contents. */
-const FRONT_PAGES = PRELIMS.filter((s) => s.heading !== "Responsable");
+const FRONT_PAGES = PRELIMS.filter((s) => s.heading !== "Autor");
 const INTRO = { id: "introduccion", file: "introduccion.md", title: "Introducción", sections: frontSections("introduccion") };
 
 // ---- Keyboard appendix (MAN-03) ---------------------------------------------------------
@@ -289,7 +289,7 @@ function indexMarkdown(data, byChapter) {
     "",
     `Versión **${data.version}** · generado el ${longDate(data.date)} a partir de las pruebas guiadas (\`e2e/tours/\`).`,
     "",
-    `**Responsable:** ${OWNER}`,
+    `**Autor:** ${OWNER}`,
     "",
     "Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es también una prueba automática: si la aplicación cambia, `npm run manual` vuelve a recorrerla, rehace las capturas y regenera el manual (Markdown y PDF).",
     "",
@@ -387,10 +387,11 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-
 .cover .meta { color: var(--color-on-navy-muted); font-size: 11pt; }
 .cover .beam { height: 2mm; width: 40mm; background: var(--color-accent); border-radius: 1mm; margin-bottom: 8mm; }
 .toc { break-after: page; }
-/* «Control de versiones» and «Aviso legal»: one page between the cover and the contents. */
-.front { break-after: page; }
+/* «Control de versiones» and «Aviso legal»: a page each, between the cover and the contents. */
+.front section { break-after: page; }
+/* A section of the «Introducción» is never split between two pages. */
+.intro-part { break-inside: avoid; }
 .front h1 { font-size: 16pt; color: var(--color-navy-900); margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1mm solid var(--color-accent); }
-.front section + section { margin-top: 9mm; }
 .front p { margin: 0 0 2.5mm; }
 .toc h1, .chapter h1 { font-size: 22pt; color: var(--color-navy-900); margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 1.5mm solid var(--color-accent); }
 .toc ol { list-style: none; padding: 0; margin: 0; }
@@ -544,10 +545,10 @@ function coverHtml(data) {
   const logo = join(repoDir, "src-tauri", "icons", "128x128@2x.png");
   return `<section class="cover"><div class="beam"></div><img src="${fileUrl(logo)}" alt="">
 <p class="brand">Pharos</p><p class="kind">Manual de usuario</p>
-<p class="meta">Versión ${escapeHtml(data.version)}<br>${longDate(data.date)}<br>Responsable: ${escapeHtml(OWNER)}</p></section>`;
+<p class="meta">Versión ${escapeHtml(data.version)}<br>${longDate(data.date)}<br>Autor: ${escapeHtml(OWNER)}</p></section>`;
 }
 
-/** The page after the cover: «Control de versiones» and «Aviso legal». */
+/** The pages after the cover: «Control de versiones», then «Aviso legal». */
 function frontHtml() {
   const parts = FRONT_PAGES.map(({ heading, body }) => `<section><h1>${escapeHtml(heading)}</h1>${markdownToHtml(body)}</section>`);
   return absoluteLinks(`<div class="front">${parts.join("")}</div>`);
@@ -555,7 +556,7 @@ function frontHtml() {
 
 /** The «Introducción»: after the contents, before chapter 1, with no number. */
 function introHtml() {
-  const parts = INTRO.sections.map(({ heading, body }) => `<h2>${escapeHtml(heading)}</h2>${markdownToHtml(body)}`);
+  const parts = INTRO.sections.map(({ heading, body }) => `<div class="intro-part"><h2>${escapeHtml(heading)}</h2>${markdownToHtml(body)}</div>`);
   return absoluteLinks(`<section class="chapter" id="cap-${INTRO.id}"><h1>${escapeHtml(INTRO.title)}</h1>${parts.join("\n")}</section>`);
 }
 

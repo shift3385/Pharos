@@ -94,7 +94,7 @@ tener una explicación.
 
 - [ ] `docs/manual/Pharos-manual-de-usuario.pdf` (local, no se versiona; en CI,
       artefacto `manual` de `main`) abre con portada (versión, fecha y
-      responsable), una página con el control de versiones y el aviso legal,
+      autor), una página con el control de versiones, otra con el aviso legal,
       índice con números de página, la introducción sin número, capítulos
       numerados, números de página al pie y marcadores (MAN-06).
 - [ ] El control de versiones de `fuentes/preliminares.md` tiene la fila de
