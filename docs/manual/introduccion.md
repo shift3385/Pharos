@@ -70,7 +70,7 @@ pasar el ratón por encima se ve su nombre.
 
 | Parte | Capítulos | Para quién |
 | --- | --- | --- |
-| Primeros pasos | [1](01-acceso.md "1. Acceso y cuenta") · [2](02-navegacion.md "2. La aplicación de un vistazo") · [3](03-inicio.md "3. Inicio") · [18](18-movil.md "18. Pantallas estrechas y móvil") · [19](19-errores.md "19. Si algo sale mal") | Todos, también el Viewer |
+| Primeros pasos | [1](01-acceso.md "1. Acceso y cuenta") · [2](02-navegacion.md "2. La aplicación de un vistazo") · [3](03-inicio.md "3. Inicio") · [18](18-movil.md "18. Pantallas estrechas y móvil") · [19](19-errores.md "19. Si algo sale mal") | Todos |
 | Organizar el proyecto | [4](04-proyectos.md "4. Proyectos") · [5](05-plan.md "5. Plan de pruebas") · [6](06-tablero.md "6. Tablero") · [14](14-ajustes.md "14. Ajustes del proyecto") | Test Manager, o quien trabaja solo |
 | Diseñar las pruebas | [7](07-requisitos.md "7. Requisitos") · [8](08-casos.md "8. Casos de prueba") · [13](13-trazabilidad.md "13. Trazabilidad") · [17](17-ia.md "17. Asistente de IA") | Test Analyst; el Product Owner, sobre todo el 7 y el 13; el Automation Engineer, el 8 |
 | Ejecutar y registrar | [9](09-ciclos.md "9. Ciclos de prueba") · [10](10-ejecuciones.md "10. Ejecuciones e importación de resultados") · [11](11-ejecucion-manual.md "11. Ejecución manual") · [12](12-defectos.md "12. Defectos") · [16](16-evidencias.md "16. Evidencias") | Test Analyst y Automation Engineer; el Product Owner, el 12 |
