@@ -36,10 +36,6 @@ Capítulos [[7]], [[13]] y [[14]].
 exacta y su estado, por ejemplo la regresión de una versión. No se edita ni
 se borra, y se puede comparar con el estado actual o con otra. Capítulo [[8]].
 
-**Básico avanzado.** El tipo de caso que repite el mismo escenario con varios
-datos, uno por fila de su tabla de ejemplos. En Gherkin es un «Scenario
-Outline» con «Examples». Capítulo [[8]].
-
 ## C
 
 **Campo personalizado.** Un campo que tu equipo añade a los casos o a los

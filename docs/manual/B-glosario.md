@@ -34,10 +34,6 @@ Capítulos [7](07-requisitos.md "7. Requisitos"), [13](13-trazabilidad.md "13. T
 exacta y su estado, por ejemplo la regresión de una versión. No se edita ni
 se borra, y se puede comparar con el estado actual o con otra. Capítulo [8](08-casos.md "8. Casos de prueba").
 
-**Básico avanzado.** El tipo de caso que repite el mismo escenario con varios
-datos, uno por fila de su tabla de ejemplos. En Gherkin es un «Scenario
-Outline» con «Examples». Capítulo [8](08-casos.md "8. Casos de prueba").
-
 ## C
 
 **Campo personalizado.** Un campo que tu equipo añade a los casos o a los
