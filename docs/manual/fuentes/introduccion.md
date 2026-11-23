@@ -75,9 +75,9 @@ pasar el ratón por encima se ve su nombre.
 | --- | --- | --- |
 | Primeros pasos | [[1]] · [[2]] · [[3]] · [[18]] · [[19]] | Todos |
 | Organizar el proyecto | [[4]] · [[5]] · [[6]] · [[14]] | Test Manager |
-| Diseñar las pruebas | [[7]] · [[8]] · [[13]] · [[17]] | Test Analyst; el Product Owner, sobre todo el 7 y el 13; el Automation Engineer, el 8 |
-| Ejecutar y registrar | [[9]] · [[10]] · [[11]] · [[12]] · [[16]] | Test Analyst y Automation Engineer; el Product Owner, el 12 |
-| Equipo y servidor | [[15]] · [[20]] · [[21]] | Test Manager y administrador del servidor; el Automation Engineer, el 21 |
+| Diseñar las pruebas | [[7]] · [[8]] · [[13]] · [[17]] | Test Analyst, Product Owner, Automation Engineer |
+| Ejecutar y registrar | [[9]] · [[10]] · [[11]] · [[12]] · [[16]] | Test Analyst, Automation Engineer, Product Owner |
+| Equipo y servidor | [[15]] · [[20]] · [[21]] | Test Manager, administrador del servidor, Automation Engineer |
 
 ## Lo que se da por sabido
 
