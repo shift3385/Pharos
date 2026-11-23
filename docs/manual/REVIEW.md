@@ -100,7 +100,8 @@ tener una explicación.
       autor), una página con el control de versiones, otra con el aviso legal,
       índice con números de página, la introducción sin número, capítulos
       numerados, «Soporte y contacto», el apéndice A (atajos) y el apéndice B
-      (glosario), números de página al pie y marcadores (MAN-06).
+      (glosario), el índice alfabético, números de página al pie y marcadores
+      (MAN-06).
 - [ ] El control de versiones de `fuentes/preliminares.md` tiene la fila de
       esta versión, con su fecha y sus cambios principales.
 - [ ] Ninguna página en blanco de sobra ni imágenes partidas entre páginas.

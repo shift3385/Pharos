@@ -16,3 +16,5 @@ section: Añadido
   servidor, los nombres de la cuenta y los códigos de recuperación queda en sus pasos y en
   el glosario. Una guía de estilo del manual (`docs/manual/ESTILO.md`) fija esta regla para
   los demás capítulos.
+- **Índice alfabético al final del PDF**: los términos del glosario con los números de las
+  páginas donde el manual los trata, a dos columnas; cada número lleva a su página.

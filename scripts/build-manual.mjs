@@ -37,6 +37,7 @@ import { AFTER_STEPS, keyboardAppendix, parseSource, pdfNamedDests, pdfPageCount
 import { printWithEdge, sweepProfiles } from "./manual/edge-print.mjs";
 import { cutoutSvg, focusCuts, focusLayout, FOCUS_COLOR, FOCUS_RADIUS, FOCUS_STROKE, groupInset, outlineZones, sameFocusPixels } from "./manual/focus.mjs";
 import { foreignNames } from "./manual/persona.mjs";
+import { byLetter, glossaryEntries, indexEntries } from "./manual/index.mjs";
 
 const repoDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -243,6 +244,8 @@ const INTRO = bookPart("introduccion", "introduccion.md", "Introducción");
 const SUPPORT = bookPart("soporte", "soporte.md", "Soporte y contacto");
 /** The reader's glossary, the last appendix (MAN-06). */
 const GLOSSARY = bookPart("glosario", "B-glosario.md", "Apéndice B. Glosario");
+/** The alphabetical index, after the glossary and built from its terms (MAN-06). */
+const INDEX = { id: "indice", file: "indice-alfabetico.md", title: "Índice alfabético" };
 
 // ---- Keyboard appendix (MAN-03) ---------------------------------------------------------
 
@@ -333,7 +336,7 @@ function indexMarkdown(data, byChapter) {
     const pending = c.status === "pending" ? " — *pendiente*" : "";
     lines.push(`${c.number}. [${c.title}](${docName(c)})${pending} (${steps.length} pasos)`);
   }
-  lines.push("", ...[SUPPORT, APPENDIX, GLOSSARY].map((p) => `- [${p.title}](${p.file})`), "");
+  lines.push("", ...[SUPPORT, APPENDIX, GLOSSARY, INDEX].map((p) => `- [${p.title}](${p.file})`), "");
   return lines.join("\n");
 }
 
@@ -420,6 +423,11 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--color-
 /* Apéndice B: each entry stays whole; a letter never ends a page alone. */
 .glossary p { break-inside: avoid; margin: 0 0 2.2mm; }
 .glossary h2 { margin-top: 4mm; }
+/* Índice alfabético: two columns, each entry whole. */
+.index { columns: 2; column-gap: 9mm; font-size: 9.5pt; }
+.index h1 { column-span: all; }
+.index h2 { font-size: 11pt; margin: 3mm 0 1mm; break-after: avoid; }
+.index p { margin: 0 0 1mm; break-inside: avoid; }
 .front h1 { font-size: 16pt; color: var(--color-navy-900); margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1mm solid var(--color-accent); }
 .front p { margin: 0 0 2.5mm; }
 .toc h1, .chapter h1 { font-size: 22pt; color: var(--color-navy-900); margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 1.5mm solid var(--color-accent); }
@@ -486,7 +494,7 @@ function htmlDocument(body) {
  *  PDF (a `file:` URL is a capture: the cut-outs' SVG `<image href>`). */
 function absoluteLinks(html) {
   // A link to a chapter or another part of the manual jumps to its page.
-  const inBook = new Map([...[INTRO, SUPPORT, APPENDIX, GLOSSARY].map((p) => [p.file, p.id]), ...MANUAL_CHAPTERS.map((c) => [docName(c), c.id])]);
+  const inBook = new Map([...[INTRO, SUPPORT, APPENDIX, GLOSSARY, INDEX].map((p) => [p.file, p.id]), ...MANUAL_CHAPTERS.map((c) => [docName(c), c.id])]);
   return html.replace(/href="(?!https?:|#|mailto:|file:)([^"]+)"/g, (_, href) => {
     if (inBook.has(href)) return `href="#cap-${inBook.get(href)}"`;
     const target = relative(repoDir, join(repoManualDir, href)).replaceAll("\\", "/");
@@ -590,6 +598,57 @@ function frontHtml() {
 }
 
 /** The «Introducción»: after the contents, before chapter 1, with no number. */
+/** The index entries: the glossary's terms and the steps (or chapters) of the
+ *  book that treat them (scripts/manual/index.mjs). */
+function bookIndex(byChapter) {
+  const book = MANUAL_CHAPTERS.map((c) => {
+    const src = source(c);
+    const steps = (byChapter.get(c.id) ?? []).map((s) => ({ anchor: stepAnchor(c, s), title: s.title, text: `${s.caption} ${src.notes[s.id] ?? ""}` }));
+    return { id: c.id, anchor: `cap-${c.id}`, steps };
+  });
+  return indexEntries(glossaryEntries(GLOSSARY.sections), book);
+}
+
+/** The «Índice alfabético» of the PDF. `pages` (anchor → page) is null in the
+ *  draft print: each number is then a placeholder of the same width. */
+function indexHtml(index, pages) {
+  const entry = ({ term, see, anchors }) => {
+    if (see) return `<p>${escapeHtml(term)}, <em>véase</em> ${escapeHtml(see)}</p>`;
+    // One number per page: two anchors on the same page are one reference.
+    const seen = new Set();
+    const refs = anchors.filter((a) => {
+      const key = pages ? pages.get(a) : a;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return `<p>${escapeHtml(term)}, ${refs.map((a) => `<a href="#${a}">${pages ? (pages.get(a) ?? "") : "000"}</a>`).join(", ")}</p>`;
+  };
+  const groups = byLetter(index).map(([letter, entries]) => `<h2>${letter}</h2>${entries.map(entry).join("")}`);
+  return `<section class="chapter index" id="cap-${INDEX.id}"><h1>${escapeHtml(INDEX.title)}</h1>${groups.join("\n")}</section>`;
+}
+
+/** The index in Markdown: no pages there, so each term links to its chapters. */
+function alphaIndexMarkdown() {
+  const entries = glossaryEntries(GLOSSARY.sections);
+  const chapter = (id) => MANUAL_CHAPTERS.find((c) => c.id === id);
+  const line = ({ term, see, chapters }) =>
+    see ? `- ${term}, *véase* ${see}` : `- ${term}: ${chapters.map((id) => `[${chapter(id).number}](${docName(chapter(id))} "${chapter(id).number}. ${chapter(id).title}")`).join(", ")}`;
+  return [
+    "<!-- Generado por `npm run manual` desde los términos de docs/manual/fuentes/glosario.md. No lo edites a mano. -->",
+    "",
+    `# ${INDEX.title}`,
+    "",
+    "Los términos del glosario y los capítulos que los tratan. En el PDF, cada término lleva los números de las páginas.",
+    "",
+    ...byLetter(entries).flatMap(([letter, list]) => [`## ${letter}`, "", ...list.map(line), ""]),
+    "---",
+    "",
+    `← [${GLOSSARY.title}](${GLOSSARY.file}) · [Índice](README.md)`,
+    "",
+  ].join("\n");
+}
+
 /** An unnumbered part as a section of the book. `whole`: each «##» section
  *  stays on one page (short sections); the glossary only keeps each entry whole. */
 function partHtml(part, { whole = true, className = "" } = {}) {
@@ -619,7 +678,7 @@ function tocHtml(byChapter, pages) {
     return `<li class="chap"><a href="#cap-${c.id}"><span class="t">${c.number}. ${escapeHtml(c.title)}${pending}</span><span class="p">${num(`cap-${c.id}`)}</span></a></li>${subs}`;
   }).join("\n");
   const row = (p) => `<li class="chap"><a href="#cap-${p.id}"><span class="t">${escapeHtml(p.title)}</span><span class="p">${num(`cap-${p.id}`)}</span></a></li>`;
-  return `<section class="toc"><h1>Contenido</h1><ol>${row(INTRO)}\n${rows}\n${[SUPPORT, APPENDIX, GLOSSARY].map(row).join("")}</ol></section>`;
+  return `<section class="toc"><h1>Contenido</h1><ol>${row(INTRO)}\n${rows}\n${[SUPPORT, APPENDIX, GLOSSARY, INDEX].map(row).join("")}</ol></section>`;
 }
 
 function edgePath() {
@@ -665,6 +724,7 @@ function buildPdf(data, byChapter) {
     appendixHtml(),
     partHtml(GLOSSARY, { whole: false, className: "glossary" }),
   ].join("\n");
+  const index = bookIndex(byChapter);
   const head = (toc) => coverHtml(data) + front + toc;
   // A Markdown table that reached the PDF as text (NC-044): never print it.
   const raw = leftoverTable(body);
@@ -676,14 +736,14 @@ function buildPdf(data, byChapter) {
   // links to its anchor, so the PDF's named destinations give each page.
   const draftHtml = join(buildDir, "draft.html");
   const draftPdf = join(buildDir, "draft.pdf");
-  writeFileSync(draftHtml, htmlDocument(head(tocHtml(byChapter, null)) + body));
+  writeFileSync(draftHtml, htmlDocument(head(tocHtml(byChapter, null)) + body + indexHtml(index, null)));
   printPdf(draftHtml, draftPdf);
   const pages = new Map([...pdfNamedDests(readFileSync(draftPdf))].map(([id, i]) => [id, i + 1]));
-  const missing = [INTRO.id, ...MANUAL_CHAPTERS.map((c) => c.id), SUPPORT.id, APPENDIX.id, GLOSSARY.id].filter((id) => !pages.has(`cap-${id}`));
+  const missing = [INTRO.id, ...MANUAL_CHAPTERS.map((c) => c.id), SUPPORT.id, APPENDIX.id, GLOSSARY.id, INDEX.id].filter((id) => !pages.has(`cap-${id}`));
   if (missing.length > 0) fail(`no page found for chapter(s) ${missing.join(", ")} in the draft PDF`);
   // Pass 2: the same book with the real numbers (same width, so same pages).
   const html = join(buildDir, "manual.html");
-  writeFileSync(html, htmlDocument(head(tocHtml(byChapter, pages)) + body));
+  writeFileSync(html, htmlDocument(head(tocHtml(byChapter, pages)) + body + indexHtml(index, pages)));
   const pdf = join(manualDir, PDF_NAME);
   printPdf(html, pdf);
   const final = pdfNamedDests(readFileSync(pdf));
@@ -727,12 +787,14 @@ for (const c of MANUAL_CHAPTERS) {
 const intro = partMarkdown(INTRO, null, { title: MANUAL_CHAPTERS[0].title, file: docName(MANUAL_CHAPTERS[0]) });
 const last = MANUAL_CHAPTERS.at(-1);
 const support = partMarkdown(SUPPORT, { title: last.title, file: docName(last) }, APPENDIX);
-const glossary = partMarkdown(GLOSSARY, APPENDIX, null);
+const glossary = partMarkdown(GLOSSARY, APPENDIX, INDEX);
+const indexMd = alphaIndexMarkdown();
 const index = indexMarkdown(data, byChapter);
 for (const [name, md] of [
   [INTRO.file, intro],
   [SUPPORT.file, support],
   [GLOSSARY.file, glossary],
+  [INDEX.file, indexMd],
   ["README.md", index],
 ]) {
   const named = foreignNames(md);
@@ -741,6 +803,7 @@ for (const [name, md] of [
 writeFileSync(join(manualDir, INTRO.file), intro);
 writeFileSync(join(manualDir, SUPPORT.file), support);
 writeFileSync(join(manualDir, GLOSSARY.file), glossary);
+writeFileSync(join(manualDir, INDEX.file), indexMd);
 writeFileSync(join(manualDir, APPENDIX.file), appendixMarkdown());
 writeFileSync(join(manualDir, "README.md"), index);
 console.log(`› Markdown: ${relative(repoDir, manualDir).replaceAll("\\", "/")}/ (${MANUAL_CHAPTERS.length} chapters, ${data.steps.length} steps)`);

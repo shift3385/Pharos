@@ -301,4 +301,4 @@ Capítulos [2](02-navegacion.md "2. La aplicación de un vistazo") y [20](20-equ
 
 ---
 
-← [Apéndice A. Atajos de teclado](A-atajos-de-teclado.md) · [Índice](README.md)
+← [Apéndice A. Atajos de teclado](A-atajos-de-teclado.md) · [Índice](README.md) · [Índice alfabético](indice-alfabetico.md) →

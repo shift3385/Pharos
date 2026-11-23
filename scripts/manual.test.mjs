@@ -19,6 +19,7 @@ import { changedShare, decodePng, drawFocus, encodePng, quantize } from "./manua
 import { needlesFor, scanForSecret } from "./manual/secret-scan.mjs";
 import { keyboardAppendix, parseSource, pdfNamedDests, pdfPageCount } from "./manual/sources.mjs";
 import { foreignNames } from "./manual/persona.mjs";
+import { byLetter, glossaryEntries, indexEntries } from "./manual/index.mjs";
 
 const repoDir = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 
@@ -622,4 +623,34 @@ test("the glossary (Apéndice B) is one «##» per letter, in order, each entry 
   assert.ok(terms.length >= 40, "the glossary has its terms");
   const sorted = [...terms].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
   assert.deepEqual(terms, sorted, "the terms are in alphabetical order");
+});
+
+test("the alphabetical index: title hits first, then text, else the chapter; «véase» kept; plurals and accents match (MAN-06)", () => {
+  const entries = glossaryEntries([
+    { heading: "D", body: '**Defecto.** Algo que falla. Capítulos [12](12-defectos.md "12. Defectos") y [13](13-trazabilidad.md "13. Trazabilidad").' },
+    { heading: "N", body: "**No-go.** Véase «Veredicto»." },
+    { heading: "R", body: '**Revisión.** Una versión. Capítulo [8](08-casos.md "8. Casos de prueba").' },
+  ]);
+  assert.deepEqual(entries[0], { term: "Defecto", see: null, chapters: ["defectos", "trazabilidad"] });
+  assert.deepEqual(entries[1], { term: "No-go", see: "Veredicto", chapters: [] });
+  const book = [
+    { id: "casos", anchor: "cap-casos", steps: [{ anchor: "s1", title: "Editar", text: "Sin nada" }] },
+    {
+      id: "defectos",
+      anchor: "cap-defectos",
+      steps: [
+        { anchor: "d1", title: "La lista", text: "Los defectos abiertos" },
+        { anchor: "d2", title: "Nuevo defecto", text: "…" },
+      ],
+    },
+    { id: "trazabilidad", anchor: "cap-trazabilidad", steps: [{ anchor: "t1", title: "Matriz", text: "Cada DEFECTO vinculado" }] },
+  ];
+  const index = indexEntries(entries, book);
+  assert.deepEqual(index[0].anchors, ["d2", "t1"], "a title hit wins over text hits; text hits when no title names it");
+  assert.deepEqual(index[1], { term: "No-go", see: "Veredicto", anchors: [] });
+  assert.deepEqual(index[2].anchors, ["cap-casos"], "«Revisión» is in no step of chapter 8: the chapter itself");
+  assert.deepEqual(
+    byLetter([{ term: "Árbol" }, { term: "Alias" }, { term: "Baseline" }]).map(([l, e]) => [l, e.length]),
+    [["A", 2], ["B", 1]],
+  );
 });

@@ -72,3 +72,4 @@ propias licencias. Sus avisos de copyright están en
 - [Soporte y contacto](soporte.md)
 - [Apéndice A. Atajos de teclado](A-atajos-de-teclado.md)
 - [Apéndice B. Glosario](B-glosario.md)
+- [Índice alfabético](indice-alfabetico.md)
