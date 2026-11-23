@@ -93,8 +93,12 @@ tener una explicación.
 ## PDF
 
 - [ ] `docs/manual/Pharos-manual-de-usuario.pdf` (local, no se versiona; en CI,
-      artefacto `manual` de `main`) abre con portada, índice con números de
-      página, capítulos numerados, números de página al pie y marcadores.
+      artefacto `manual` de `main`) abre con portada (versión, fecha y
+      responsable), una página con el control de versiones y el aviso legal,
+      índice con números de página, la introducción sin número, capítulos
+      numerados, números de página al pie y marcadores (MAN-06).
+- [ ] El control de versiones de `fuentes/preliminares.md` tiene la fila de
+      esta versión, con su fecha y sus cambios principales.
 - [ ] Ninguna página en blanco de sobra ni imágenes partidas entre páginas.
 - [ ] **Índice navegable** (MAN-02): cada capítulo y cada paso del índice es
       un enlace a su página y lleva su número de página; los marcadores del

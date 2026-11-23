@@ -137,8 +137,10 @@ test("the keyboard appendix gathers each chapter's table, in order, skipping cha
 
 test("every chapter source has its «Atajos de teclado» table, so the appendix covers the whole manual (MAN-03)", () => {
   const dir = join(repoDir, "docs", "manual", "fuentes");
+  // The front matter (MAN-06) is not a chapter: it has no keys.
+  const front = new Set(["preliminares.md", "introduccion.md"]);
   const without = readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
+    .filter((f) => f.endsWith(".md") && !front.has(f))
     .filter((f) => !parseSource(readFileSync(join(dir, f), "utf8")).keys.includes("| Tecla"));
   assert.deepEqual(without, [], "chapters without a keyboard table");
 });
@@ -581,4 +583,19 @@ test("groupInset: a wide control keeps a column-wide cut-out under its half-widt
   assert.ok(inset.mag >= 2.5, "readable: at least 2.5× the capture");
   assert.ok(inset.crop.x >= 0 && inset.crop.x + inset.crop.w <= 1440);
   assert.equal(groupInset(1440, 900, [], 85), null);
+});
+
+test("the front matter sources give the cover's owner, the pages before the contents and the introduction (MAN-06)", () => {
+  const read = (id) => parseSource(readFileSync(join(repoDir, "docs", "manual", "fuentes", `${id}.md`), "utf8")).extra;
+  const prelims = read("preliminares");
+  assert.deepEqual(
+    prelims.map((s) => s.heading),
+    ["Responsable", "Control de versiones", "Aviso legal"],
+  );
+  assert.match(prelims[0].body.split("\n")[0], /\S/, "«Responsable» names the owner on its first line");
+  assert.ok(tableCells(prelims[1].body.split("\n")[0]).length === 4, "«Control de versiones» is a table of 4 columns");
+  const intro = read("introduccion");
+  assert.ok(intro.length >= 5, "the introduction has its sections");
+  for (const s of intro) assert.ok(s.body.trim(), `«${s.heading}» is not empty`);
+  for (const { body } of [...prelims, ...intro]) assert.equal(leftoverTable(markdownToHtml(body)), null);
 });

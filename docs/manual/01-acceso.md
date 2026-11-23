@@ -324,4 +324,4 @@ Al final de «Mi perfil», «Preferencias» guarda el idioma y el tema: claro, o
 
 ---
 
-[Índice](README.md) · [La aplicación de un vistazo](02-navegacion.md) →
+← [Introducción](introduccion.md) · [Índice](README.md) · [La aplicación de un vistazo](02-navegacion.md) →
