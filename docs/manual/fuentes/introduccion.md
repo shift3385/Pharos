@@ -69,8 +69,7 @@ El capítulo 20 explica con detalle qué puede hacer cada rol.
 
 ## Qué capítulos te interesan
 
-El manual se organiza en cinco partes. Cada número lleva a su capítulo; al
-pasar el ratón por encima se ve su nombre.
+El manual se organiza en cinco partes. Cada número lleva a su capítulo.
 
 | Parte | Capítulos | Para quién |
 | --- | --- | --- |
