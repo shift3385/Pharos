@@ -52,7 +52,14 @@ export function RecoveryCodesPanel({
 
   async function download() {
     try {
-      await saveFile("pharos-recovery-codes.txt", asText(), "text/plain");
+      const path = await saveFile(
+        "pharos-recovery-codes.txt",
+        asText(),
+        "text/plain",
+      );
+      // Like «Copiar», say where the file went (NC-191): the codes are shown
+      // only once, so the user has to know where to find them later.
+      notify(t("downloads.saved", { path }), "success");
     } catch {
       // saveFile already told the user.
     }
