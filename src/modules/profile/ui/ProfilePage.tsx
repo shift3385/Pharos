@@ -18,6 +18,14 @@ import { AccountSecuritySection } from "./AccountSecuritySection";
 import type { Profile } from "../model/types";
 import "./ProfilePage.css";
 
+type NamesForm = { displayName: string; firstName: string; lastName: string };
+const EMPTY_FORM: NamesForm = { displayName: "", firstName: "", lastName: "" };
+const namesOf = (p: NamesForm): NamesForm => ({
+  displayName: p.displayName,
+  firstName: p.firstName,
+  lastName: p.lastName,
+});
+
 /** Two-letter avatar from the display name (same rule as the user menu). */
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -47,11 +55,13 @@ export function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
   const mobile = useBreakpoint() === "mobile";
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [form, setForm] = useState({
-    displayName: "",
-    firstName: "",
-    lastName: "",
-  });
+  const [form, setForm] = useState<NamesForm>(EMPTY_FORM);
+  // The names as stored (or as seeded): «Guardar» is enabled only when the
+  // form differs from them, and saving without changes writes nothing (NC-3).
+  const [baseline, setBaseline] = useState<NamesForm>(EMPTY_FORM);
+  const dirty = (Object.keys(form) as (keyof NamesForm)[]).some(
+    (key) => form[key] !== baseline[key],
+  );
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle",
   );
@@ -73,11 +83,9 @@ export function ProfilePage() {
       if (stored) setProfile(stored);
       const source = stored ?? user;
       if (source && !edited.current) {
-        setForm({
-          displayName: source.displayName,
-          firstName: source.firstName,
-          lastName: source.lastName,
-        });
+        const names = namesOf(source);
+        setForm(names);
+        setBaseline(names);
       }
       setLoaded(true);
     })();
@@ -89,15 +97,22 @@ export function ProfilePage() {
   const update =
     (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => {
       edited.current = true;
+      if (status === "saved") setStatus("idle");
       setForm((f) => ({ ...f, [key]: event.target.value }));
     };
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!dirty) return;
     setStatus("saving");
     try {
       const saved = await profileApi.upsert(form, user?.id);
       setProfile(saved);
+      // The stored names are the new baseline (and what the form shows, in
+      // case the store normalised them): «Guardar» goes back to disabled.
+      const names = saved ? namesOf(saved) : form;
+      setForm(names);
+      setBaseline(names);
       setStatus("saved");
       if (saved) {
         const { displayName, firstName, lastName } = saved;
@@ -218,7 +233,7 @@ export function ProfilePage() {
             <button
               className="profile__save"
               type="submit"
-              disabled={!loaded || status === "saving"}
+              disabled={!loaded || !dirty || status === "saving"}
             >
               <Check size={16} aria-hidden="true" />
               {status === "saving" ? t("profile.saving") : t("profile.save")}
@@ -234,10 +249,6 @@ export function ProfilePage() {
               <div>
                 <dt>{t("profile.updatedAt")}</dt>
                 <dd title={profile.updatedAt}>{when(profile.updatedAt)}</dd>
-              </div>
-              <div>
-                <dt>{t("profile.revision")}</dt>
-                <dd data-testid="profile-revision">{profile.revision}</dd>
               </div>
             </dl>
           )}

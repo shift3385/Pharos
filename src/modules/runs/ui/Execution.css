@@ -94,8 +94,8 @@
 .ex-progress__seg[data-tone="warning"] {
   background: var(--color-warning);
 }
-.ex-progress__seg[data-tone="neutral"] {
-  background: var(--color-text-secondary);
+.ex-progress__seg[data-tone="other"] {
+  background: var(--color-status-other);
 }
 .ex-progress__text {
   flex: none;
@@ -302,7 +302,7 @@
   border-left-color: var(--color-warning);
 }
 .ex-step[data-status="skipped"] {
-  border-left-color: var(--color-text-secondary);
+  border-left-color: var(--color-status-other);
 }
 .ex-step__main {
   display: flex;

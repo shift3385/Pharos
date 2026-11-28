@@ -46,23 +46,57 @@ describe("profile page", () => {
     vi.mocked(profileApi.get).mockResolvedValue(null);
   });
 
-  it("prefills from the signed-in user and saves via the API", async () => {
-    vi.mocked(profileApi.upsert).mockResolvedValue(savedProfile);
+  it("prefills from the signed-in user and saves a change via the API", async () => {
+    vi.mocked(profileApi.upsert).mockResolvedValue({ ...savedProfile, displayName: "QA 2" });
     const user = userEvent.setup();
     renderWithProviders(<ProfilePage />);
 
     // Seeded from the authenticated user (test session).
     await screen.findByDisplayValue("Quality");
+    const alias = screen.getByDisplayValue("QA");
+    await user.clear(alias);
+    await user.type(alias, "QA 2");
 
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
     expect(profileApi.upsert).toHaveBeenCalledWith({
-      displayName: "QA",
+      displayName: "QA 2",
       firstName: "Quality",
       lastName: "Analyst",
     }, "test-user");
     expect(await screen.findByText("Guardado")).toBeInTheDocument();
-    expect(screen.getByTestId("profile-revision")).toHaveTextContent("2");
+    // Saved: the form is clean again (NC-3).
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  });
+
+  // NC-3: «Guardar» only with changes; saving the same values writes nothing,
+  // and the local revision counter is not shown.
+  it("enables «Guardar» only when a value changed and never saves an unchanged form", async () => {
+    vi.mocked(profileApi.get).mockResolvedValue(savedProfile);
+    const user = userEvent.setup();
+    renderWithProviders(<ProfilePage />);
+    const alias = await screen.findByDisplayValue("QA");
+    const save = screen.getByRole("button", { name: "Guardar" });
+    expect(save).toBeDisabled();
+
+    await user.type(alias, "!");
+    expect(save).toBeEnabled();
+    // Back to the stored value: clean again.
+    await user.type(alias, "{Backspace}");
+    expect(save).toBeDisabled();
+
+    // Enter in a field submits the form: still nothing is written.
+    await user.type(alias, "{Enter}");
+    expect(profileApi.upsert).not.toHaveBeenCalled();
+  });
+
+  it("does not show the «Revisión» counter", async () => {
+    vi.mocked(profileApi.get).mockResolvedValue(savedProfile);
+    renderWithProviders(<ProfilePage />);
+    await screen.findByDisplayValue("QA");
+    expect(screen.getByText("Creado")).toBeInTheDocument();
+    expect(screen.queryByText("Revisión")).toBeNull();
+    expect(screen.queryByTestId("profile-revision")).toBeNull();
   });
 
   it("shows «Administrador del servidor» only to an administrator (SEC-11)", async () => {
@@ -91,7 +125,8 @@ describe("profile page", () => {
 
     const first = screen.getByDisplayValue("Stored");
     expect(first).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    // Loaded and clean: «Guardar» waits for a change (NC-3).
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
     expect(screen.queryByText("Cargando…")).toBeNull();
   });
 
@@ -100,7 +135,7 @@ describe("profile page", () => {
     renderWithProviders(<ProfilePage />);
 
     expect(await screen.findByDisplayValue("Quality")).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 
   it("shows who is signed in and keeps «Cerrar sesión» for mobile only", async () => {

@@ -409,4 +409,5 @@ Only `src/shared/theme/tokens.css` declares raw color values.
 hue is for fills and borders); `--color-focus` / `--color-focus-on-navy` are
 the focus indicator; `--color-border-input` is the ≥ 3:1 boundary of text
 fields, selects and textareas (`--color-border` stays for cards and
-dividers) (ADR-0027).
+dividers) (ADR-0027); `--color-status-other` is the «Otro» result (skipped
+and imported non-standard statuses) in charts, bars and steps (NC-7).
