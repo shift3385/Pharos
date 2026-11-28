@@ -320,9 +320,9 @@ describe("share a project", () => {
 
 describe("FIX-33/FIX-34: what the desktop's mirror does not have yet", () => {
   /** A sync-status stub: `runSync` is what the shell's provider shares. */
-  async function withSync(ui: React.ReactElement, runSync: () => void) {
+  async function withSync(ui: React.ReactElement, runSync: () => void, syncNow?: () => Promise<boolean>) {
     const { SyncStatusContext } = await import("@modules/sync-offline/ui/syncStatusContext");
-    const value = { status: "idle", label: "", title: "", conflicts: 0, pending: 0, syncing: false, runSync, openConflicts: () => {} };
+    const value = { status: "idle", label: "", title: "", conflicts: 0, pending: 0, syncing: false, runSync, syncNow, openConflicts: () => {} };
     return withWorkspaces(<SyncStatusContext.Provider value={value as never}>{ui}</SyncStatusContext.Provider>);
   }
 
@@ -360,6 +360,59 @@ describe("FIX-33/FIX-34: what the desktop's mirror does not have yet", () => {
     await userEvent.click(within(dialog).getByTestId("share-submit"));
     await waitFor(() => expect(runSync).toHaveBeenCalled());
     expect(onDone).not.toHaveBeenCalled();
+    await waitFor(() => expect(within(dialog).getByTestId("share-submit")).toBeEnabled());
+  });
+
+  it("NC-13: a project the server does not have yet is sent, then moved, without asking again", async () => {
+    const { ShareProjectDialog } = await import("./ShareProjectDialog");
+    let sent = false;
+    serve({
+      "GET /workspaces": { body: { workspaces: [PERSONAL, team("test_manager")] } },
+      "POST /workspaces/ws-t/move-project": () =>
+        sent ? { body: { moved: 3, from: "ws-p", to: "ws-t" } } : { status: 404, body: { code: "not_found", message: "Project not found." } },
+    });
+    let release: (ok: boolean) => void = () => {};
+    const syncNow = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          release = (ok) => {
+            sent = ok;
+            resolve(ok);
+          };
+        }),
+    );
+    const onDone = vi.fn();
+    await withSync(<ShareProjectDialog projectId="p1" projectName="Pagos" onDone={onDone} onCancel={() => {}} />, vi.fn(), syncNow);
+    const dialog = await screen.findByRole("dialog", { name: "Compartir «Pagos»" });
+    await waitFor(() => expect(within(dialog).getByTestId("share-submit")).toBeEnabled());
+    await userEvent.click(within(dialog).getByTestId("share-submit"));
+    expect(await within(dialog).findByTestId("share-sending")).toHaveTextContent("enviándolo para moverlo");
+    await act(async () => release(true));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(requests.filter((r) => r.path === "/workspaces/ws-t/move-project")).toHaveLength(2);
+  });
+
+  it("NC-13: when that sync fails it says so and keeps the dialog", async () => {
+    const { ShareProjectDialog } = await import("./ShareProjectDialog");
+    serve({
+      "GET /workspaces": { body: { workspaces: [PERSONAL, team("test_manager")] } },
+      "POST /workspaces/ws-t/move-project": { status: 404, body: { code: "not_found", message: "Project not found." } },
+    });
+    const onDone = vi.fn();
+    const { ToastProvider } = await import("@shared/ui/Toast");
+    await withSync(
+      <ToastProvider>
+        <ShareProjectDialog projectId="p1" projectName="Pagos" onDone={onDone} onCancel={() => {}} />
+      </ToastProvider>,
+      vi.fn(),
+      vi.fn(async () => false),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Compartir «Pagos»" });
+    await waitFor(() => expect(within(dialog).getByTestId("share-submit")).toBeEnabled());
+    await userEvent.click(within(dialog).getByTestId("share-submit"));
+    expect(await screen.findByText(/no se pudo enviar ahora/)).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(requests.filter((r) => r.path === "/workspaces/ws-t/move-project")).toHaveLength(1);
     await waitFor(() => expect(within(dialog).getByTestId("share-submit")).toBeEnabled());
   });
 });

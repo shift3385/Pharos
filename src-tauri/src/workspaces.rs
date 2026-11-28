@@ -139,6 +139,29 @@ fn table_of(entity: &str) -> Option<&'static str> {
     crate::sync::table_for(entity)
 }
 
+/// The workspace a new project is stamped with when the person chose one
+/// (NC-13). A shared workspace stays the project's: its oplog rows carry it,
+/// the push goes there, and `remap` (which only moves rows of the local
+/// workspace) never pulls it into the personal one. It needs
+/// `project.manage` there, as on the server; offline the mirrored role
+/// decides, and a role lost meanwhile comes back as «Rechazado por permisos»
+/// on the push. The personal workspace keeps today's path: the local one,
+/// moved there on the next sync.
+pub(crate) fn workspace_for_new_project(
+    conn: &Connection,
+    user: &str,
+    chosen: &str,
+) -> Result<String, String> {
+    match kind_of(conn, chosen)?.as_deref() {
+        Some("shared") => match role_of(conn, user, chosen)? {
+            Some(role) if can(&role, "project.manage") => Ok(chosen.to_string()),
+            _ => Err("forbidden:project.manage".into()),
+        },
+        Some("personal") | Some("local") => crate::db::ensure_workspace(conn),
+        _ => Err("workspace not found".into()),
+    }
+}
+
 /// The workspace an entity lives in, from its row; for an append-only one,
 /// from its payload (`workspaceId`). None if it has no row.
 pub(crate) fn workspace_of(

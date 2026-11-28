@@ -1855,7 +1855,9 @@ core Postgres lacks). Modules:
   and then daily (`server.ts`) the payload of those older than
   `SYNC_TOMBSTONE_DAYS` is cleared (SYNC-06). See `src/modules/sync-offline/README.md`.
 - `domain` — the web's domain API (BASE-10, ADR-0004): `/api/projects`,
-  `/api/test-plans`, `/api/test-cases`, `/api/requirements` (+ `/import`),
+  `/api/test-plans`, `/api/test-cases`, `/api/requirements` (+ `/import`;
+  `POST /api/projects` takes an optional `workspaceId`, NC-13, checked
+  with `project.manage` there; absent, the personal workspace),
   `/api/planner-cards` (+ `/reorder`; a `defect` card is refused with
   `defect_moved`), `/api/custom-fields` (+ `/reorder`, `/copy`,
   `/:id/archive`; FLD-01), `/api/configurations` and `/api/cycles` (items,
@@ -2333,6 +2335,14 @@ fields (`created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`,
   - `workspaces_apply` moves the account's rows from the local workspace
     to the personal one (backup `pharos.db.bak-<version>-workspaces`
     first), on every sync.
+  - A new project goes to the workspace chosen in the sidebar (NC-13,
+    ADR-0042 «Enmienda NC-13»): `ProjectInput.workspaceId` names a shared
+    workspace, `workspace_for_new_project` stamps it if the mirrored role
+    has `project.manage` (else `forbidden:project.manage`), and the remap
+    never touches it because it only moves rows of the local workspace.
+    Personal (or none) keeps the local path. It works offline: the push
+    later goes to that workspace, and a role lost meanwhile ends in
+    `sync_rejections`.
   - Pulls are per workspace, with one cursor each
     (`cursor:<user>:<workspace>`). A move tombstone deletes nothing, and a
     project that arrives in another workspace takes its rows along
@@ -2348,8 +2358,13 @@ fields (`created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`,
     `WorkspaceSwitcher`, `/workspaces/members` and `/workspaces/join`,
     the create, invite and share-project dialogs, and the shell notices
     («Solo lectura» for a Viewer, the lost-workspace card). «Proyectos»
-    filters by the workspace in use. The conflict panel lists the open
-    refusals (`RejectedList`).
+    filters by the workspace in use; its «Nuevo proyecto» creates there,
+    and in a shared workspace without `project.manage` it is disabled with
+    the reason shown under it (NC-13). «Compartir con un workspace…» is in
+    a personal project's «⋯» and in its «Ajustes» («Workspace» card); a
+    project the server does not have yet is synced first
+    (`useSyncStatus().syncNow`) and the move retried once. The conflict
+    panel lists the open refusals (`RejectedList`).
 - **Attachments and templates in sync (SYNC-04b, ADR-0042 §7, «Implementación
   de SYNC-04b»):** `src-tauri/src/blob_sync.rs` and local migration 0046.
   - `attachment` and `template` are LWW (`oplog::SYNCED`), held back until

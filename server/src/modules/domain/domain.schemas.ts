@@ -27,6 +27,10 @@ export const projectInputSchema = z.object({
    *  24`; absent keeps the project's (4 and 12 on a create). */
   riskBandLow: z.number().int().min(1).max(23).optional(),
   riskBandMedium: z.number().int().min(2).max(24).optional(),
+  /** Where a new project goes (NC-13): a workspace of the user's, where they
+   *  need `project.manage`; absent, the personal one. An update ignores it:
+   *  a project changes workspace only by `move-project`. */
+  workspaceId: z.uuid().nullish(),
 }).refine(
   (p) =>
     (p.riskBandLow === undefined) === (p.riskBandMedium === undefined) &&
