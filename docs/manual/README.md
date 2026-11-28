@@ -49,7 +49,7 @@ propias licencias. Sus avisos de copyright están en
 
 1. [Acceso y cuenta](01-acceso.md) (21 pasos)
 2. [La aplicación de un vistazo](02-navegacion.md) (11 pasos)
-3. [Inicio](03-inicio.md) (20 pasos)
+3. [Inicio](03-inicio.md) (19 pasos)
 4. [Proyectos](04-proyectos.md) (17 pasos)
 5. [Plan de pruebas](05-plan.md) (34 pasos)
 6. [Tablero](06-tablero.md) (11 pasos)

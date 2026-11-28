@@ -14,7 +14,7 @@ chapter("navegacion", () => {
   step("estructura", {
     title: "La pantalla de Pharos",
     caption:
-      "Todas las pantallas comparten la misma estructura. A la izquierda, el menú lateral: arriba, el selector de workspace («Personal», con tu rol); debajo, «Inicio» y «Proyectos»; dentro de un proyecto, el bloque «Proyecto activo» con sus secciones; «Administración» en «Configuración» y, al pie, la sincronización y tu menú de usuario. Arriba del todo, el logotipo y el nombre «Pharos», que abren «Acerca de Pharos»; en el borde derecho del menú, a media altura, la pestaña que lo contrae. Arriba, la barra con la ruta (migas de pan), el buscador, las notificaciones y el cambio de tema. El buscador (o Ctrl+K, ⌘K en Mac) abre un panel que de momento solo avisa de que la búsqueda global llega en una próxima versión: mientras tanto, cada lista tiene su propio buscador y, en los casos, Ctrl+P salta a uno concreto (capítulo 8). El resto es el contenido de la sección abierta: en este ejemplo, el «Tablero» del proyecto «Pharos».",
+      "Todas las pantallas tienen las mismas tres partes:\n\n- A la izquierda, el menú lateral: arriba, el workspace en el que estás; debajo, las secciones de Pharos; al pie, la sincronización y tu menú de usuario.\n- Arriba, la barra con la ruta hasta donde estás, el buscador, las notificaciones y el cambio de tema.\n- En el centro, el contenido de la sección abierta: aquí, el «Tablero» del proyecto «Pharos».",
     covers: ["screen:shell", "keyboard:ctrl-k", "dialogs:src/app/layout/TopbarControls.tsx"],
     run: async () => {
       await openProject(PROJECT_A.name);
@@ -50,7 +50,7 @@ chapter("navegacion", () => {
   step("acerca-de", {
     title: "Acerca de Pharos",
     caption:
-      "Un clic en el logotipo o en el nombre «Pharos», arriba del menú lateral, abre «Acerca de Pharos»: la versión instalada y su compilación, la plataforma (escritorio o web), las tecnologías con que está hecha, la licencia, el responsable del proyecto y el asistente de IA que ayuda en su desarrollo. Con el teclado, llega a él con Tab y pulsa Intro o Espacio. Si informas de un fallo, di siempre la versión y la compilación. «Cerrar» o Esc lo cierran. En la tira de iconos también se abre desde el logotipo.",
+      "Un clic en el logotipo o en el nombre «Pharos», arriba del menú lateral, abre «Acerca de Pharos»: la versión instalada y su compilación, la plataforma (escritorio o web), las tecnologías con que está hecha, la licencia, el responsable del proyecto y el asistente de IA que ayuda en su desarrollo. Si informas de un fallo, di siempre la versión y la compilación. «Cerrar» o Esc lo cierran. En la tira de iconos también se abre desde el logotipo.",
     covers: ["dialogs:src/app/layout/AboutDialog.tsx"],
     focus: '[role="dialog"]',
     run: async () => {

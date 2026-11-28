@@ -52,11 +52,11 @@ Una barra por proyecto abierto con el último resultado de cada uno de sus casos
 
 ![Ejecución por proyecto](img/inicio/05-ejecucion.png)
 
-### 3.6. La ayuda de cada panel
+### 3.6. El botón «?» de ayuda
 
-Junto al título de cada panel, el botón «?» explica qué muestra: «Ejecución por proyecto», el último resultado de cada caso en cada proyecto abierto; «Próximas pruebas», qué ejecutar según su último resultado y por prioridad; «Criterios de salida», los definidos en el plan de pruebas; «Ejecuciones diarias», qué cuenta como intento; y «Tendencia de ciclos», qué métrica sigue. Se abre al pasar el ratón, con un clic o con el teclado (Tab), y se cierra con Esc.
+A lo largo de Pharos verás el botón «?» junto al título de muchos paneles y campos. Es una ayuda: explica qué muestra ese panel o para qué sirve ese campo. Se abre al pasar el ratón o con un clic, y se cierra con Esc. Aquí, la ayuda de «Ejecución por proyecto».
 
-![La ayuda de cada panel](img/inicio/06-ayuda.png)
+![El botón «?» de ayuda](img/inicio/06-ayuda.png)
 
 ### 3.7. Criterios de salida
 
@@ -96,7 +96,7 @@ Con «Últimos 30 días» el eje de fechas solo rotula el primer día, uno por s
 
 ### 3.13. Todo a la vista, sin desplazarte
 
-En el escritorio, el Inicio es una pizarra de 24 columnas por 24 filas que ocupa justo el alto de la ventana: desde 1280 × 800 en una ventana como esta, de 1280 × 820, lo ves todo sin desplazarte, y ningún panel se desplaza por dentro. Con menos alto, los paneles se compactan (menos márgenes y leyendas solo con puntos de color, con su nombre al pasar el ratón); por debajo de unos 700 px de alto aparece un único desplazamiento de página. Cada tarjeta es un «gadget» con su sitio y su tamaño en la cuadrícula. En una tableta los gadgets se apilan uno debajo de otro, y en el móvil se reparten en pestañas.
+En el escritorio, el Inicio es una pizarra de 24 columnas por 24 filas: lo ves todo sin desplazarte, y ningún panel se desplaza por dentro. Cada tarjeta es un «gadget», con su sitio y su tamaño en la cuadrícula. En una tableta los gadgets se apilan uno debajo de otro, y en el móvil se reparten en pestañas.
 
 ![Todo a la vista, sin desplazarte](img/inicio/13-sin-scroll.png)
 
@@ -106,37 +106,31 @@ El engranaje junto a «Nuevo proyecto» («Personalizar Inicio») activa el modo
 
 ![Personalizar el Inicio](img/inicio/14-personalizar.png)
 
-### 3.15. Mover y cambiar el tamaño con el teclado
-
-Con el teclado: pasa de un gadget a otro con Tab, muévelo con las flechas y cambia su tamaño con Mayús + flechas. Dos gadgets iguales y contiguos, como las cifras clave, se intercambian. Cada cambio se anuncia a los lectores de pantalla, por ejemplo «Proyectos abiertos: columna 7, fila 1, 6×4». Aquí, «Proyectos abiertos» ha pasado a la derecha de «Pruebas pendientes».
-
-![Mover y cambiar el tamaño con el teclado](img/inicio/15-teclado.png)
-
-### 3.16. Ocultar un gadget
+### 3.15. Ocultar un gadget
 
 El ojo tachado de cada gadget lo oculta. Aquí se ha ocultado «Criterios de salida»: su sitio queda libre, y un gadget de debajo sube a ocuparlo solo si cabe en él (si no, puedes llevar otro allí o agrandarlo). Los gadgets ocultos no se pierden: se cuentan en «Gadgets ocultos», arriba.
 
 ![Ocultar un gadget](img/inicio/16-ocultar.png)
 
-### 3.17. Volver a mostrar un gadget
+### 3.16. Volver a mostrar un gadget
 
 «Gadgets ocultos» lista los que has ocultado. Al elegir uno, vuelve al primer hueco donde quepa, con su tamaño o, si no cabe, con su tamaño mínimo. Si no queda sitio en las 24 filas, se coloca debajo y el Inicio pasa a tener desplazamiento; la línea de ayuda lo avisa.
 
 ![Volver a mostrar un gadget](img/inicio/17-mostrar.png)
 
-### 3.18. Salir sin guardar
+### 3.17. Salir sin guardar
 
 Esc sale del modo configurar sin guardar. Si has cambiado algo, Pharos pregunta antes: «Descartar cambios» deja el Inicio como estaba y «Seguir editando» vuelve a la pizarra. Lo mismo ocurre si sales a otra pantalla con cambios sin guardar.
 
 ![Salir sin guardar](img/inicio/18-salir-sin-guardar.png)
 
-### 3.19. Restablecer la distribución
+### 3.18. Restablecer la distribución
 
 «Restablecer» vuelve a la distribución de siempre, con todos los gadgets visibles y sin desplazar la página: arriba las cuatro cifras clave; a la izquierda «Ejecución por proyecto» con «Ejecuciones diarias» debajo; en el centro y a la derecha «Próximas pruebas» y «Criterios de salida», y bajo ambos «Tendencia de ciclos». Antes pide confirmación, y el cambio se guarda al pulsar «Listo».
 
 ![Restablecer la distribución](img/inicio/19-restablecer.png)
 
-### 3.20. El Inicio en el móvil
+### 3.19. El Inicio en el móvil
 
 En el móvil, el Inicio se reparte en tres pestañas para no hacer un desplazamiento interminable: «Resumen» (las cifras clave y los criterios de salida; su burbuja roja cuenta los problemas: defectos críticos y proyectos en riesgo), «Ejecución» (la ejecución por proyecto y las ejecuciones diarias, con su propio selector de periodo) y «Pruebas» (las próximas pruebas; su burbuja cuenta las pendientes).
 
