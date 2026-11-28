@@ -13,6 +13,7 @@ El token se ve **una sola vez**, al crearlo. Guárdalo como secreto del CI (`PHA
 
 - Un token actúa como su dueño y nunca puede más que el rol actual del dueño.
 - Caduca en 30, 90, 180 o 365 días. Pharos avisa a su dueño 7 días antes.
+- Un token personal puede no caducar («Sin caducidad», [ADR-0052](adr/0052-api-v1-tokens-y-webhooks.md), enmienda A). Funciona hasta que se revoque, y `/api/v1/me` devuelve `expiresAt: null`. Los tokens de proyecto siempre caducan.
 - Si el dueño sale del workspace o se desactiva su cuenta, el token deja de funcionar y se avisa a los Test Manager para que lo reasignen.
 
 Comprueba que funciona:

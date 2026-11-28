@@ -1496,10 +1496,17 @@
       "email_in_use": "Ese correo ya está registrado.",
       "validation_error": "Revisa los datos introducidos.",
       "rate_limited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+      "rate_limited_wait": "Demasiados intentos. Espera {{wait}} y vuelve a intentarlo.",
       "network": "No se puede conectar con {{host}}. Revisa tu conexión; si ya habías iniciado sesión en este equipo, la app abre con tus datos locales.",
       "generic": "Algo salió mal. Inténtalo de nuevo.",
       "account_other_server": "Esta cuenta ya tiene datos en este equipo de otro servidor ({{host}}). Para no mezclarlos, entra en ese servidor o usa otra cuenta.",
       "account_disabled": "Esta cuenta está desactivada. Habla con el administrador del servidor para reactivarla."
+    },
+    "wait": {
+      "seconds_one": "{{count}} segundo",
+      "seconds_other": "{{count}} segundos",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos"
     },
     "forgot": "¿Olvidaste tu contraseña?",
     "recover": {
@@ -1528,9 +1535,11 @@
       "badLink": "Eso no parece el enlace del correo. Cópialo entero.",
       "continue": "Continuar",
       "error": {
-        "invalid_recovery": "El correo o el código no son válidos.",
+        "invalid_recovery": "Revisa el correo y el código. Cada código sirve una sola vez.",
+        "same_password": "La contraseña nueva es igual a la actual. Elige otra: tu código no se ha gastado.",
         "invalid_reset_token": "Este enlace no es válido o ha caducado. Los enlaces duran 30 minutos y sirven una vez.",
-        "rate_limited": "Demasiados intentos. Espera 15 minutos y vuelve a intentarlo.",
+        "rate_limited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+        "rate_limited_wait": "Demasiados intentos. Espera {{wait}} y vuelve a intentarlo.",
         "validation_error": "Revisa los datos: la contraseña necesita al menos 8 caracteres.",
         "email_reset_disabled": "Este servidor no envía correos. Usa un código de recuperación."
       }
@@ -5606,6 +5615,9 @@
       "scopeRequired": "Elige al menos un permiso.",
       "expires": "Caduca",
       "expiresHint": "Como máximo, dentro de un año.",
+      "expiresHintPersonal": "Como máximo, dentro de un año, o sin caducidad.",
+      "noExpiry": "Sin caducidad",
+      "noExpiryWarning": "Un token sin caducidad funciona hasta que lo revoques. Si alguien lo consigue, podrá actuar como tú sin límite de tiempo. Elige una fecha salvo que de verdad lo necesites, y revócalo en cuanto dejes de usarlo.",
       "inDays_one": "En {{count}} día · {{date}}",
       "inDays_other": "En {{count}} días · {{date}}",
       "actsAsYouProject": "Este token actuará con tus permisos en «{{workspace}}». Si dejas de ser miembro, dejará de funcionar hasta que otro Test Manager lo reasigne.",

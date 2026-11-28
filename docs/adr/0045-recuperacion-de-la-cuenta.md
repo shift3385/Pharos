@@ -92,14 +92,16 @@
       se espera.
     - El único dato que se filtra es que una cuenta con cinco intentos
       fallidos queda bloqueada: es un `429` que solo aparece tras cinco
-      fallos.
+      fallos. (La enmienda C lo cambia: la espera se cuenta por el correo
+      escrito, exista o no, y ya no filtra nada.)
   - **D6 · Límites.**
     - Los POST de `/auth/password`, `/auth/recovery-codes`, `/auth/recover` y
       `/auth/reset/*` entran en el límite por IP de BASE-06
       (`LOGIN_RATE_LIMIT_*`).
     - Además, **por cuenta**: 5 códigos equivocados en 15 minutos bloquean la
       recuperación por código de esa cuenta durante 15 minutos, aunque el
-      siguiente código sea bueno.
+      siguiente código sea bueno. (Sustituido por la espera progresiva de la
+      enmienda C.)
   - **D7 · Auditoría.**
     - Cada cambio deja un evento en la cadena web de la propia cuenta
       (AUD-01b, [ADR-0015](0015-registro-de-auditoria.md)), en la misma
@@ -241,6 +243,49 @@
     persona al reactivarla.
   - **B8 · Reactivar.** Borra `disabled_at`. Las sesiones no vuelven, los
     roles son los que tenía y un sucesor conserva el suyo.
+- **Enmienda C 2026-11-28 · Contraseña repetida al recuperar y espera
+  progresiva (NC-1 y NC-4 de la validación de 0.6.0).** El usuario aprobó las
+  dos correcciones, transmitidas por el coordinador.
+  - **C1 · El error de recuperación sigue siendo genérico** (D5):
+    `invalid_recovery` no dice si falló el correo o el código. El mensaje
+    pasa a ser una pista útil: «Revisa el correo y el código. Cada código
+    sirve una sola vez.»
+  - **C2 · Contraseña igual a la actual (NC-1).** Cuando el código es bueno y
+    la contraseña nueva es la actual, el servidor responde `400
+    same_password` y **no gasta el código**: no cambia nada, no cierra
+    sesiones ni audita. Decirlo no revela nada, porque un código válido ya
+    prueba que la cuenta es de quien lo escribe. Es la misma regla que D1
+    para el cambio desde «Mi perfil». No cuenta como fallo para la espera.
+  - **C3 · Espera progresiva (NC-4).** Sustituye el bloqueo fijo de D6 (5
+    códigos y 15 minutos). Sigue NIST SP 800-63B §5.2.2 y la guía de
+    autenticación de OWASP: nunca hay bloqueo permanente.
+    - Tras fallos seguidos, hay que esperar antes del siguiente intento:
+      - 3 fallos: 30 segundos;
+      - 6 fallos: 1 minuto;
+      - 9 fallos: 3 minutos;
+      - 12 fallos: 5 minutos;
+      - 15 o más: 15 minutos, el tope.
+    - Se cuenta **por cuenta y por IP** a la vez, y espera quien tenga la
+      espera más larga. La cuenta se identifica por el hash SHA-256 del
+      correo escrito y normalizado, exista o no. Así un correo desconocido
+      espera igual que uno registrado, y la respuesta no revela cuentas.
+    - Se aplica a `/auth/login` y `/auth/recover`, cada uno con su
+      contador, y a `/auth/reset/check` y `/auth/reset/confirm`, solo por
+      IP, porque el enlace no nombra una cuenta.
+    - Un acierto pone a cero los contadores de esa cuenta y esa IP. Un día
+      sin fallos también. El cambio desde «Mi perfil» sigue con
+      `wrong_password` y el límite por IP de BASE-06.
+    - Mientras dura la espera, la respuesta es `429 rate_limited` con
+      `retryAfterSeconds` en el cuerpo y la cabecera `Retry-After`. La app
+      dice cuánto falta: «Demasiados intentos. Espera 30 segundos y vuelve a
+      intentarlo.» El `429` del límite por IP (`@fastify/rate-limit`) lleva
+      el mismo campo.
+    - Tabla `auth_throttle` (`scope`, `key`, `failures`,
+      `last_failure_at`), migración del servidor 0032.
+      `account_recovery_attempts` ya no se escribe; se queda para que un
+      servidor anterior siga funcionando contra la misma base.
+    - `AUTH_BACKOFF` (activada por defecto) la apaga. Solo la suite de tests
+      la apaga, fuera de sus propios tests.
 - **Alternativas descartadas:**
   - **Preguntas de seguridad.** Son adivinables y no las recomienda ningún
     estándar actual (NIST SP 800-63B).
@@ -277,6 +322,10 @@
     desactivada ve el error genérico de sesión y deja de sincronizar sin
     perder nada. La lista de cuentas solo la ve un administrador, y
     sus rutas responden `403 admin_required` a cualquier otra persona.
+  - (Enmienda C) Migración del servidor 0032 (`auth_throttle`), aditiva, y
+    la variable `AUTH_BACKOFF`. Una app anterior a esta enmienda sigue
+    funcionando: ve `rate_limited` con su mensaje de siempre y no muestra el
+    tiempo.
   - La guía de despliegue ([`docs/despliegue.md`](../despliegue.md),
     apartado «Correo para restablecer contraseñas»;
     [ADR-0046](0046-despliegue-tls-y-servidor-configurable.md)) explica las

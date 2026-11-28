@@ -1496,10 +1496,17 @@
       "email_in_use": "That email is already registered.",
       "validation_error": "Please check the details you entered.",
       "rate_limited": "Too many attempts. Wait a moment and try again.",
+      "rate_limited_wait": "Too many attempts. Wait {{wait}} and try again.",
       "network": "Can't connect to {{host}}. Check your connection; if you had signed in on this computer before, the app opens with your local data.",
       "generic": "Something went wrong. Please try again.",
       "account_other_server": "This account already has data on this computer from another server ({{host}}). To keep them apart, sign in to that server or use another account.",
       "account_disabled": "This account is disabled. Ask the server administrator to enable it."
+    },
+    "wait": {
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
     },
     "forgot": "Forgot your password?",
     "recover": {
@@ -1528,9 +1535,11 @@
       "badLink": "That does not look like the link from the email. Copy all of it.",
       "continue": "Continue",
       "error": {
-        "invalid_recovery": "The email or the code is not valid.",
+        "invalid_recovery": "Check the email and the code. Each code works only once.",
+        "same_password": "The new password is the same as the current one. Choose another: your code was not used up.",
         "invalid_reset_token": "This link is not valid or has expired. Links last 30 minutes and work once.",
-        "rate_limited": "Too many attempts. Wait 15 minutes and try again.",
+        "rate_limited": "Too many attempts. Wait a moment and try again.",
+        "rate_limited_wait": "Too many attempts. Wait {{wait}} and try again.",
         "validation_error": "Check the data: the password needs at least 8 characters.",
         "email_reset_disabled": "This server does not send email. Use a recovery code."
       }
@@ -5606,6 +5615,9 @@
       "scopeRequired": "Choose at least one permission.",
       "expires": "Expires",
       "expiresHint": "One year at most.",
+      "expiresHintPersonal": "One year at most, or no expiry.",
+      "noExpiry": "No expiry",
+      "noExpiryWarning": "A token without expiry works until you revoke it. Anyone who gets it can act as you with no time limit. Choose a date unless you really need one, and revoke it as soon as you stop using it.",
       "inDays_one": "In {{count}} day · {{date}}",
       "inDays_other": "In {{count}} days · {{date}}",
       "actsAsYouProject": "This token will act with your permissions in «{{workspace}}». If you stop being a member, it stops working until another Test Manager reassigns it.",

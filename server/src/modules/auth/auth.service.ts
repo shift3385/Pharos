@@ -3,6 +3,7 @@ import type { TokenService } from "./tokens.js";
 import { hashPassword, verifyPassword } from "./password.js";
 import { AuthErrors } from "./errors.js";
 import type { LoginInput, ProfileInput, RegisterInput } from "./auth.schemas.js";
+import { accountKey, ipKey, type Throttle } from "./throttle.js";
 
 export interface PublicUser {
   id: string;
@@ -28,8 +29,9 @@ const PG_UNIQUE_VIOLATION = "23505";
 export function createAuthService(deps: {
   repo: AuthRepository;
   tokens: TokenService;
+  throttle: Throttle;
 }) {
-  const { repo, tokens } = deps;
+  const { repo, tokens, throttle } = deps;
 
   function toPublicUser(user: UserRow): PublicUser {
     return {
@@ -81,11 +83,22 @@ export function createAuthService(deps: {
       return issueSession(user);
     },
 
-    async login(input: LoginInput): Promise<Session> {
+    /** `ip` is the client's: wrong passwords wait progressively per account
+     *  and per IP (NC-4, ADR-0045 amendment C). */
+    async login(input: LoginInput, ip: string): Promise<Session> {
+      // Keyed by the email as typed, known or not: the wait never tells
+      // which accounts exist.
+      const keys = [accountKey(input.email), ipKey(ip)];
+      await throttle.check("login", keys);
       const user = await repo.findByEmail(input.email.toLowerCase());
-      if (!user) throw AuthErrors.invalidCredentials();
-      const ok = await verifyPassword(user.password_hash, input.password);
-      if (!ok) throw AuthErrors.invalidCredentials();
+      const ok = user
+        ? await verifyPassword(user.password_hash, input.password)
+        : false;
+      if (!user || !ok) {
+        await throttle.fail("login", keys);
+        throw AuthErrors.invalidCredentials();
+      }
+      await throttle.clear("login", keys);
       // Only after the right password, so it never tells which emails exist
       // (SEC-12, ADR-0045 B4).
       if (user.disabled_at) throw AuthErrors.accountDisabled();

@@ -12,6 +12,9 @@ export class ApiError extends Error {
     public readonly statusCode: number,
     public readonly code: string,
     message: string,
+    /** On a 429 `rate_limited`: seconds until another attempt is taken
+     *  (NC-4, ADR-0045 amendment C). */
+    public readonly retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -24,6 +27,12 @@ export class NetworkError extends Error {
     super("Network request failed");
     this.name = "NetworkError";
   }
+}
+
+/** The wait of a 429, from the body or else the Retry-After header. */
+function retryAfter(body: unknown, header: string | null): number | undefined {
+  const seconds = typeof body === "number" ? body : Number(header ?? NaN);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : undefined;
 }
 
 export async function request<T>(
@@ -44,11 +53,16 @@ export async function request<T>(
     res.status === 204 ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
-    const body = data as { code?: string; message?: string } | null;
+    const body = data as {
+      code?: string;
+      message?: string;
+      retryAfterSeconds?: unknown;
+    } | null;
     throw new ApiError(
       res.status,
       body?.code ?? "error",
       body?.message ?? `Request failed with status ${res.status}`,
+      retryAfter(body?.retryAfterSeconds, res.headers.get("retry-after")),
     );
   }
   return data as T;

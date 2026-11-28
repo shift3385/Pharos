@@ -15,6 +15,7 @@ import { Field } from "./AuthField";
 import { RecoverView, ResetView } from "./AccountRecovery";
 import { RecoveryCodesPanel } from "./RecoveryCodesPanel";
 import { LoginLanguageMenu } from "./LoginLanguageMenu";
+import { rateLimitedKey } from "./retryWait";
 // The prototype's 1024 px photo; production should ship a ≥ 2400 px version
 // of the same image (SPEC §1, ADR-0028).
 import lighthouse from "./assets/login-faro.jpg";
@@ -321,7 +322,9 @@ function CredentialsForm({
         err instanceof ApiError && err.code === "account_other_server"
           ? serverHost(err.message)
           : serverHostName;
-      setError(t(errorMessageKey(err), { host }));
+      // NC-4: after too many attempts, how long to wait.
+      const limited = rateLimitedKey(t, err, "auth.error");
+      setError(limited ? t(limited.key, { wait: limited.wait }) : t(errorMessageKey(err), { host }));
     } finally {
       setSubmitting(false);
     }

@@ -1740,7 +1740,10 @@
                 }
               },
               "expiresAt": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "workspaceId": {
                 "anyOf": [

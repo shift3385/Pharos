@@ -6,7 +6,7 @@ import type { ApiToken } from "../api/tokensApi";
  *  expired or revoked. */
 export function TokenStatusPill({ token }: { token: ApiToken }) {
   const { t, i18n } = useTranslation();
-  if (token.status === "active" && token.expiringSoon) {
+  if (token.status === "active" && token.expiringSoon && token.expiresAt) {
     const days = Math.max(1, Math.ceil((new Date(token.expiresAt).getTime() - Date.now()) / 86_400_000));
     return <span className="int-pill int-pill--warn">{t("integrations.status.expiring", { count: days })}</span>;
   }
@@ -75,7 +75,11 @@ export function TokensTable({
               </td>
               {columns.owner && <td className="int-nowrap">{tok.owner.name}</td>}
               <td className="int-num">
-                {tok.status === "revoked" ? "—" : new Date(tok.expiresAt).toLocaleDateString(i18n.language, { dateStyle: "medium" })}
+                {tok.status === "revoked"
+                  ? "—"
+                  : tok.expiresAt
+                    ? new Date(tok.expiresAt).toLocaleDateString(i18n.language, { dateStyle: "medium" })
+                    : t("integrations.tokens.noExpiry")}
               </td>
               <td className="int-num int-when">
                 {date(tok.lastUsedAt)}

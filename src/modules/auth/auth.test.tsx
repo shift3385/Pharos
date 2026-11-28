@@ -124,6 +124,26 @@ describe("auth screen", () => {
       "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
     );
   });
+
+  it.each([
+    [30, "30 segundos"],
+    [1, "1 segundo"],
+    [60, "1 minuto"],
+    [61, "2 minutos"],
+    [900, "15 minutos"],
+  ])("says how long to wait when the server tells it: %i s (NC-4)", async (seconds, text) => {
+    vi.mocked(authApi.login).mockRejectedValue(
+      new ApiError(429, "rate_limited", "Too many attempts.", seconds),
+    );
+    const user = userEvent.setup();
+    renderAuthScreen();
+    await user.type(screen.getByLabelText("Correo electrónico"), "qa@pharos.dev");
+    await user.type(screen.getByLabelText("Contraseña"), "wrongpass");
+    await user.click(screen.getByRole("button", { name: "Entrar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      `Demasiados intentos. Espera ${text} y vuelve a intentarlo.`,
+    );
+  });
 });
 
 describe("login layout (RED-V1, SPEC §8)", () => {
