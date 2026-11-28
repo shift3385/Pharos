@@ -1,10 +1,12 @@
 import type { Pool, PoolClient } from "pg";
 import { AppError } from "../auth/errors.js";
+import { personNameSql } from "../auth/personName.js";
 import { appendWebEvent } from "../audit/audit.store.js";
 import type { ServerClock } from "../sync/sync.hlc.js";
 import { lockWorkspaces, MOVE_TOMBSTONE_SQL } from "../sync/sync.repository.js";
 import { requireMembership, requireRole, WorkspaceErrors } from "./access.js";
 import { hashCode, newInvitationCode } from "./invitations.js";
+import { inviteeMethods, joinWith, OPEN_SQL, type InvitationSettlement, type InviteeView, type OpenInvitation } from "./invitees.js";
 import { listMembers, memberships, type Membership } from "./members.js";
 import { isRole, type WorkspaceRole } from "./roles.js";
 
@@ -37,9 +39,12 @@ export interface InvitationView {
   id: string;
   role: WorkspaceRole;
   note: string | null;
+  /** NC-12: the account of this server the invitation is tied to (it
+   *  accepts or declines in Pharos), or null (a code for whoever has it). */
+  invitee: InviteeView | null;
   createdAt: string;
   expiresAt: string;
-  status: "pending" | "accepted" | "revoked" | "expired";
+  status: "pending" | "accepted" | "declined" | "revoked" | "expired";
 }
 
 /** App routes a notification's button opens (the W2 screens). */
@@ -62,7 +67,16 @@ export interface WorkspaceHooks {
       inviteeUserId: string | null;
       role: WorkspaceRole;
       path?: string;
+      /** NC-12: the invitee may accept or decline it by id (no code). */
+      respond?: boolean;
     },
+  ): Promise<void>;
+  /** NC-12: an invitation tied to a person ended (accepted, declined, or
+   *  closed: revoked, replaced, or its code used by someone else), so its
+   *  notification can say so on every device. */
+  invitationSettled?(
+    client: PoolClient,
+    ev: { invitationId: string; inviteeUserId: string; status: InvitationSettlement },
   ): Promise<void>;
   /** Someone accepted an invitation (R notifies the Test Managers). */
   memberJoined?(
@@ -155,6 +169,17 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
   }
 
   return {
+    // NC-11, NC-12: looking up accounts, several people at once, and
+    // accepting or declining by id (`invitees.ts`).
+    ...inviteeMethods({
+      pool,
+      hooks,
+      inTx,
+      managed,
+      joined: async (u, ws) => view(await requireMembership(pool, u, ws)),
+      membersPath: WORKSPACE_PATHS.members,
+    }),
+
     /** Every workspace of the user with its members (`GET /workspaces`). */
     async list(userId: string): Promise<WorkspaceView[]> {
       return Promise.all((await memberships(pool, userId)).map(view));
@@ -228,23 +253,31 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
       return inTx(async (c) => {
         const ws = await managed(c, userId, workspaceId);
         const code = newInvitationCode();
+        // The account the note's e-mail names, if any: it is told, and may
+        // also accept by id (NC-12); the code still works for whoever has it.
+        const note = input.note?.trim().toLowerCase();
+        const r = note
+          ? await c.query<{ id: string; name: string; email: string }>(
+              `SELECT id, ${personNameSql()} AS name, email FROM users WHERE lower(email) = $1 AND disabled_at IS NULL`,
+              [note],
+            )
+          : null;
+        const found = r?.rows[0] && r.rows[0].id !== userId ? r.rows[0] : null;
         const { rows } = await c.query<{ id: string; created_at: Date; expires_at: Date }>(
-          `INSERT INTO workspace_invitations (workspace_id, role, token_hash, note, invited_by, expires_at)
-           VALUES ($1, $2, $3, $4, $5, now() + make_interval(days => $6)) RETURNING id, created_at, expires_at`,
-          [workspaceId, input.role, hashCode(code), input.note?.trim() || null, userId, input.expiresInDays],
+          `INSERT INTO workspace_invitations (workspace_id, role, token_hash, note, invited_by, expires_at, invitee_id)
+           VALUES ($1, $2, $3, $4, $5, now() + make_interval(days => $6), $7) RETURNING id, created_at, expires_at`,
+          [workspaceId, input.role, hashCode(code), input.note?.trim() || null, userId, input.expiresInDays, found?.id ?? null],
         );
         if (hooks.invitationCreated) {
-          const note = input.note?.trim().toLowerCase();
-          const r = note ? await c.query<{ id: string }>(`SELECT id FROM users WHERE lower(email) = $1`, [note]) : null;
-          const invitee = r?.rows[0]?.id;
           await hooks.invitationCreated(c, {
             invitationId: rows[0].id,
             workspaceId,
             workspaceName: ws.name,
             actorId: userId,
-            inviteeUserId: invitee && invitee !== userId ? invitee : null,
+            inviteeUserId: found?.id ?? null,
             role: input.role,
             path: WORKSPACE_PATHS.invitation,
+            ...(found ? { respond: true } : {}),
           });
         }
         return {
@@ -252,6 +285,7 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
           code,
           role: input.role,
           note: input.note?.trim() || null,
+          invitee: found ? { userId: found.id, name: found.name, email: found.email } : null,
           createdAt: rows[0].created_at.toISOString(),
           expiresAt: rows[0].expires_at.toISOString(),
           status: "pending",
@@ -269,9 +303,15 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
         expires_at: Date;
         accepted_at: Date | null;
         revoked_at: Date | null;
+        declined_at: Date | null;
+        invitee_id: string | null;
+        invitee_name: string | null;
+        invitee_email: string | null;
       }>(
-        `SELECT id, role, note, created_at, expires_at, accepted_at, revoked_at FROM workspace_invitations
-          WHERE workspace_id = $1 ORDER BY created_at DESC`,
+        `SELECT i.id, i.role, i.note, i.created_at, i.expires_at, i.accepted_at, i.revoked_at, i.declined_at,
+                i.invitee_id, ${personNameSql("u")} AS invitee_name, u.email AS invitee_email
+           FROM workspace_invitations i LEFT JOIN users u ON u.id = i.invitee_id
+          WHERE i.workspace_id = $1 ORDER BY i.created_at DESC`,
         [workspaceId],
       );
       const now = Date.now();
@@ -279,11 +319,14 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
         id: r.id,
         role: r.role,
         note: r.note,
+        invitee: r.invitee_id ? { userId: r.invitee_id, name: r.invitee_name ?? "", email: r.invitee_email ?? "" } : null,
         createdAt: r.created_at.toISOString(),
         expiresAt: r.expires_at.toISOString(),
         status: r.accepted_at
           ? "accepted"
-          : r.revoked_at
+          : r.declined_at
+            ? "declined"
+            : r.revoked_at
             ? "revoked"
             : r.expires_at.getTime() <= now
               ? "expired"
@@ -294,11 +337,14 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
     async revokeInvitation(userId: string, workspaceId: string, invitationId: string): Promise<void> {
       await inTx(async (c) => {
         await managed(c, userId, workspaceId);
-        await c.query(
+        const { rows } = await c.query<{ invitee_id: string | null }>(
           `UPDATE workspace_invitations SET revoked_at = now()
-            WHERE id = $1 AND workspace_id = $2 AND accepted_at IS NULL AND revoked_at IS NULL`,
+            WHERE id = $1 AND workspace_id = $2 AND accepted_at IS NULL AND revoked_at IS NULL AND declined_at IS NULL
+            RETURNING invitee_id`,
           [invitationId, workspaceId],
         );
+        const invitee = rows[0]?.invitee_id;
+        if (invitee) await hooks.invitationSettled?.(c, { invitationId, inviteeUserId: invitee, status: "closed" });
       });
     },
 
@@ -308,7 +354,7 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
         `SELECT w.name, i.role, u.display_name FROM workspace_invitations i
            JOIN workspaces w ON w.id = i.workspace_id AND w.deleted_at IS NULL
            JOIN users u ON u.id = i.invited_by
-          WHERE i.token_hash = $1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()`,
+          WHERE i.token_hash = $1 AND ${OPEN_SQL}`,
         [hashCode(code)],
       );
       if (!rows[0]) throw invalidInvitation();
@@ -319,38 +365,16 @@ export function createWorkspaceService(pool: Pool, clock: ServerClock, hooks: Wo
      *  removed before). One use only. */
     async accept(userId: string, code: string): Promise<WorkspaceView> {
       const workspaceId = await inTx(async (c) => {
-        const { rows } = await c.query<{ id: string; workspace_id: string; role: string; invited_by: string; name: string }>(
-          `SELECT i.id, i.workspace_id, i.role, i.invited_by, w.name FROM workspace_invitations i
+        const { rows } = await c.query<OpenInvitation>(
+          `SELECT i.id, i.workspace_id, i.role, i.invited_by, i.invitee_id, w.name FROM workspace_invitations i
              JOIN workspaces w ON w.id = i.workspace_id AND w.deleted_at IS NULL
-            WHERE i.token_hash = $1 AND i.accepted_at IS NULL AND i.revoked_at IS NULL AND i.expires_at > now()
+            WHERE i.token_hash = $1 AND ${OPEN_SQL}
             FOR UPDATE OF i`,
           [hashCode(code)],
         );
         const inv = rows[0];
         if (!inv || !isRole(inv.role)) throw invalidInvitation();
-        await lockWorkspaces(c, [inv.workspace_id]);
-        const current = await c.query(
-          `SELECT 1 FROM workspace_members WHERE workspace_id = $1 AND user_id = $2 AND removed_at IS NULL`,
-          [inv.workspace_id, userId],
-        );
-        if (current.rowCount) throw conflict("already_member", "You are already a member of this workspace.");
-        await c.query(
-          `INSERT INTO workspace_members (workspace_id, user_id, role, added_by) VALUES ($1, $2, $3, $4)
-           ON CONFLICT (workspace_id, user_id) DO UPDATE
-             SET role = EXCLUDED.role, added_by = EXCLUDED.added_by, added_at = now(), removed_at = NULL`,
-          [inv.workspace_id, userId, inv.role, inv.invited_by],
-        );
-        await c.query(`UPDATE workspace_invitations SET accepted_by = $2, accepted_at = now() WHERE id = $1`, [
-          inv.id,
-          userId,
-        ]);
-        await hooks.memberJoined?.(c, {
-          workspaceId: inv.workspace_id,
-          workspaceName: inv.name,
-          userId,
-          role: inv.role,
-          path: WORKSPACE_PATHS.members,
-        });
+        await joinWith(c, hooks, inv, userId, WORKSPACE_PATHS.members);
         return inv.workspace_id;
       });
       return view(await requireMembership(pool, userId, workspaceId));

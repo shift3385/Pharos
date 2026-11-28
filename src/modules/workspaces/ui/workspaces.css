@@ -208,3 +208,135 @@ details.ws-section > summary {
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* «Nombre o correo» (NC-11, NC-12; docs/bocetos/0.6.0-invitaciones.html). */
+.ws-people {
+  position: relative;
+}
+.ws-people__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-md, 6px);
+  background: var(--color-surface-1);
+  cursor: text;
+}
+.ws-people__box:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.ws-people__chips {
+  display: contents;
+  list-style: none;
+}
+.ws-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 2px 2px 10px;
+  font-size: 0.82rem;
+  color: var(--color-text-primary);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+.ws-chip--account {
+  border-color: var(--color-success);
+}
+.ws-chip__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-chip__email {
+  color: var(--color-text-secondary);
+}
+.ws-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ws-chip__remove:hover {
+  background: var(--color-border);
+}
+.ws-people__input {
+  flex: 1;
+  min-width: 140px;
+  padding: 4px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.ws-people__list {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-2);
+}
+.ws-people__option {
+  display: grid;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ws-people__option:hover,
+.ws-people__option--active {
+  background: var(--color-surface-2);
+}
+.ws-people__name {
+  font-weight: 600;
+}
+.ws-people__email {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+.ws-results {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-result {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.ws-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ws-result .ws-code {
+  margin: 0;
+}
+.ws-badge--account {
+  color: var(--color-success-text);
+  border-color: var(--color-success);
+}

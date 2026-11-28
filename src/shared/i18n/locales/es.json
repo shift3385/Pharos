@@ -5429,6 +5429,18 @@
       "profile": "Ver mi perfil",
       "integrations": "Ver integraciones",
       "openPlan": "Abrir plan"
+    },
+    "invitation": {
+      "accept": "Aceptar",
+      "decline": "Rechazar",
+      "acceptFor": "Aceptar la invitación a {{title}}",
+      "declineFor": "Rechazar la invitación a {{title}}",
+      "accepted": "Aceptada",
+      "declined": "Rechazada",
+      "closed": "Ya no está disponible",
+      "declinedToast": "Rechazaste la invitación a «{{title}}»",
+      "gone": "Esta invitación ya no está disponible: se usó, se revocó o caducó. Pide otra a quien te invitó.",
+      "failed": "No se pudo responder a la invitación. Inténtalo de nuevo."
     }
   },
   "workspaces": {
@@ -5487,6 +5499,7 @@
       "statuses": {
         "pending": "Pendiente",
         "accepted": "Aceptada",
+        "declined": "Rechazada",
         "revoked": "Revocada",
         "expired": "Caducada"
       },
@@ -5500,7 +5513,7 @@
     "invite": {
       "title": "Invitar a {{name}}",
       "role": "Rol",
-      "note": "Para quién (nota opcional, no se envía)",
+      "note": "Nombre o correo",
       "expires": "Caduca en",
       "days": {
         "1": "1 día",
@@ -5508,14 +5521,28 @@
         "30": "30 días"
       },
       "submit": "Crear invitación",
-      "createdTitle": "Invitación creada",
-      "createdHint": "Envía este texto por el canal que uséis. Sirve una vez y caduca el {{date}}.",
       "codeLabel": "Código de invitación",
       "server": "Servidor: {{url}}",
-      "copy": "Copiar texto de invitación",
+      "copy": "Copiar",
       "copied": "Texto de invitación copiado",
       "text": "Te invito a «{{name}}» en Pharos.\nServidor: {{url}}\nCódigo: {{code}}",
-      "once": "El código solo se muestra ahora. Si se pierde, revócalo y crea otro."
+      "once": "El código solo se muestra ahora. Si se pierde, revócalo y crea otro.",
+      "noteHint": "Elige a alguien con cuenta en este servidor, o escribe un correo o un nombre y pulsa Intro. Todas las personas entran con el mismo rol.",
+      "people": "Personas a invitar",
+      "removePerson": "Quitar a {{name}}",
+      "suggestions": "Personas con cuenta en este servidor",
+      "submitPeople_one": "Invitar a {{count}} persona",
+      "submitPeople_other": "Invitar a {{count}} personas",
+      "createdTitle_one": "Invitación creada",
+      "createdTitle_other": "Invitaciones creadas",
+      "createdHint_one": "Envía el texto por el canal que uséis. El código sirve una vez y caduca el {{date}}.",
+      "createdHint_other": "Envía a cada persona su texto por el canal que uséis. Cada código sirve una vez y caduca el {{date}}.",
+      "directHint": "Les llega un aviso en Pharos para aceptar o rechazar. No necesitan código.",
+      "inPharos": "En Pharos",
+      "toldInPharos": "Le llega un aviso en Pharos para aceptar o rechazar. No necesita código.",
+      "alreadyMember": "Ya es miembro",
+      "anyone": "Cualquiera con el código",
+      "copyFor": "Copiar el texto de invitación de {{name}}"
     },
     "join": {
       "title": "Unirse a un workspace",

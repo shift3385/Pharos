@@ -397,8 +397,8 @@ export const TEAM = {
   /** Chapter 20 raises him to Test Manager for the plan's review and leaves
    *  him there (two Test Managers): chapter 21 needs his project token. */
   jorgeFinalRole: "test_manager" as const,
-  /** «Para quién» of the invitation (a note, never sent). */
-  inviteNote: "Jorge, compañero de QA",
+  /** What Liomar types in «Nombre o correo» to find Jorge (NC-11). */
+  inviteSearch: "Jorge",
   /** The case Liomar sends to Jorge's review, his request and the change. */
   reviewCase: {
     key: "PH-004",

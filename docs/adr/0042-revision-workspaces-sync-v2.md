@@ -610,3 +610,59 @@ Precisiones sobre §7, sin cambiar la decisión salvo donde se marca.
 - **Pendiente.** Retención en el servidor (borrar el blob y conservar
   `blob_purged_at`), bajada bajo demanda, streaming de archivos grandes y
   ver los adjuntos en la web (EJE-06b).
+
+## Enmienda: invitar a personas (NC-11, NC-12, FIX-59, 2026-11-28)
+
+Decisión del usuario («Opción A», 2026-11-28) tras probar 0.6.0: el campo
+«Para quién (nota opcional, no se envía)» del diálogo «Invitar» confundía (sí
+se usaba: si era el correo exacto de una cuenta, esa cuenta recibía un aviso,
+pero igual tenía que escribir el código), y no se podía invitar a varias
+personas a la vez. Cambia el §4 (punto 1) y la forma de unirse; el código para
+quien no tiene cuenta sigue como estaba (ADR-0019: sin SMTP).
+
+- **«Nombre o correo».** El campo sugiere cuentas del servidor conectado
+  mientras se escribe: a partir de 3 caracteres, unos 300 ms después de la
+  última tecla, 5 como mucho. `GET /workspaces/:id/invitees?q=` lo responde
+  solo a quien tiene `members.manage` en ese workspace compartido, y solo con
+  cuentas activas que no son miembros ni uno mismo, por nombre (cualquier
+  parte) o por el **inicio** del correo, con los comodines de `LIKE`
+  escapados. Tiene su propio límite por cuenta (30 por minuto, después de
+  autenticar). Así no se puede leer la lista de cuentas: hace falta saber
+  tres letras de cada una y, aun así, salen cinco.
+- **Varias personas, un rol.** `POST /workspaces/:id/invitations/batch`
+  (`{ role, expiresInDays, people: [{ userId } | { text }] }`, hasta 20) crea
+  una invitación por persona en una transacción:
+  - una cuenta del servidor (elegida, o un texto que es exactamente su
+    correo) recibe una invitación **a su nombre y sin código**
+    (`invitee_id`, `token_hash` nulo): no se puede reenviar a otra persona;
+    le llega `invitation.received` con `data.respond = true`;
+  - cualquier otro texto (un nombre, un correo sin cuenta) recibe **su propio
+    código** de un solo uso, como antes;
+  - sin nadie, un código para quien lo reciba, como antes;
+  - quien ya es miembro no recibe nada (`already_member` en su resultado), y
+    volver a invitar a alguien con una invitación abierta la sustituye.
+- **Aceptar o rechazar sin código.** `POST /invitations/:id/accept` y
+  `/decline` solo los puede usar la persona invitada y solo mientras está
+  abierta. Para cualquier otra persona, o si ya se usó, se rechazó, se revocó
+  o caducó, la respuesta es la misma: 410 `invitation_invalid` (no dice si
+  existe). Aceptar une a la persona igual que un código (`joinWith`, el mismo
+  `memberJoined`). Una invitación rechazada tampoco sirve por código.
+- **El aviso dice cómo acabó.** Al aceptarse, rechazarse o cerrarse
+  (revocada, sustituida o usada por otra persona con su código), el servidor
+  escribe `data.status` (`accepted`, `declined`, `closed`) en el aviso de la
+  persona invitada y mueve su `seq`, así lo ven todos sus equipos; aceptar o
+  rechazar también lo marca como leído. El hook nuevo es
+  `invitationSettled`. En el escritorio, `notifications_apply_pull` ahora
+  también actualiza el `data` de un aviso que ya tenía (antes, solo su estado
+  de lectura).
+- **Quien invita ve el estado.** «Invitaciones pendientes» muestra a quién va
+  cada una («En Pharos» si es de una cuenta) y el estado nuevo «Rechazada».
+- **Migración 0034** (`0034_invitation_invitees.sql`): `invitee_id`,
+  `declined_at`, `token_hash` admite nulos con la restricción «código o
+  persona», e índice de las abiertas por persona.
+- **Compatibilidad.** El endpoint anterior (`POST /workspaces/:id/invitations`)
+  sigue igual para las apps anteriores, y ahora además ata la invitación a la
+  cuenta cuyo correo da la nota, que también puede aceptarla por id. Una app
+  nueva frente a un servidor anterior usa ese endpoint, un código por persona.
+  Una app anterior que recibe una invitación sin código no puede aceptarla: la
+  persona tiene que actualizar la app.

@@ -1786,6 +1786,23 @@ core Postgres lacks). Modules:
   a removal become notifications inside the same transaction. Isolation has no
   RLS: every query names the workspace, and a test scans the server's SQL
   for any that does not.
+- (`workspaces`, invitations to people: NC-11, NC-12, FIX-59, ADR-0042
+  amendment) `invitees.ts` adds three things to the service. The first is
+  `GET /workspaces/:id/invitees?q=` for «Nombre o correo». It is for
+  `members.manage` only, needs 3 characters or more, returns at most 5
+  active non-members (by name, or by the start of the e-mail) and is limited
+  to 30 per minute per account (`INVITEE_SEARCH_RATE`). The second is
+  `POST /workspaces/:id/invitations/batch` (up to 20 people, one role): an
+  account gets an invitation tied to it, with no code (`invitee_id`, null
+  `token_hash`, migration 0034), and anyone else gets their own code. The
+  third is `POST /invitations/:id/accept` and `/decline`, for the invitee
+  only (anyone else gets the same 410 `invitation_invalid`). The
+  `invitationSettled` hook writes `data.status` into the invitee's
+  `invitation.received` and moves its `seq`; the desktop's
+  `notifications_apply_pull` now refreshes a known row's `data` too. On the client, `InviteDialog`
+  and `PeopleField` (chips, a 300 ms debounce, a listbox, a «Copiar» per
+  code) show this, and `NotificationsPanel` answers with «Aceptar» or
+  «Rechazar» through the module's `answerInvitation`.
 - `sync` — per-workspace document store for the oplog: `POST /sync/push` (one
   batch of up to 500 deltas; last-write-wins by HLC; rejects a desktop delta
   whose base revision the server no longer holds and returns its own version as

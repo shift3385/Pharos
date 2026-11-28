@@ -302,7 +302,17 @@ export function WorkspaceMembersPage() {
                 <tbody>
                   {invitations.map((inv) => (
                     <tr key={inv.id}>
-                      <td>{inv.note ?? <span className="ws-muted">{t("workspaces.members.noNote")}</span>}</td>
+                      <td>
+                        {inv.invitee ? (
+                          <>
+                            {inv.invitee.name}
+                            {/* NC-12: told in Pharos, accepts without a code. */}
+                            <span className="ui-badge ws-badge--account">{t("workspaces.invite.inPharos")}</span>
+                          </>
+                        ) : (
+                          (inv.note ?? <span className="ws-muted">{t("workspaces.members.noNote")}</span>)
+                        )}
+                      </td>
                       <td>{t(`workspaces.roles.${inv.role}`)}</td>
                       <td>{date(inv.expiresAt)}</td>
                       <td>
