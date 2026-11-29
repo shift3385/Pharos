@@ -434,6 +434,7 @@ describe("review (DEF-01)", () => {
         ],
       })
     ).json();
-    expect(d.caseIds).toEqual([c.id, c2.id]);
+    // The derived links come back in no particular order.
+    expect([...d.caseIds].sort()).toEqual([c.id, c2.id].sort());
   });
 });
