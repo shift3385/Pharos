@@ -9,6 +9,7 @@ import { WorkspaceMembersPage } from "./WorkspaceMembersPage";
 import { JoinWorkspacePage } from "./JoinWorkspacePage";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 import { WorkspaceNotices } from "./WorkspaceNotices";
+import { ToastProvider } from "@shared/ui/Toast";
 import type { Workspace } from "../api/workspacesApi";
 
 // The workspaces UI (SYNC-07) on the web: every request goes to the server.
@@ -197,6 +198,77 @@ describe("members and roles", () => {
     expect(screen.getByText("Solo un Test Manager cambia miembros e invitaciones.")).toBeInTheDocument();
     expect(within(screen.getByTestId("member-luis")).queryByRole("button")).toBeNull();
     expect(requests.some((r) => r.path.endsWith("/invitations"))).toBe(false);
+  });
+
+  it("a Test Manager deletes a shared workspace after confirming (FIX-55)", async () => {
+    let deleted = false;
+    serve({
+      "GET /workspaces": () => ({ body: { workspaces: deleted ? [PERSONAL] : [PERSONAL, team("test_manager")] } }),
+      "GET /workspaces/ws-t/invitations": { body: { invitations: [] } },
+      "DELETE /workspaces/ws-t": () => {
+        deleted = true;
+        return { status: 204 };
+      },
+    });
+    withWorkspaces(
+      <ToastProvider>
+        <WorkspaceMembersPage />
+      </ToastProvider>,
+      "/workspaces/members?id=ws-t",
+    );
+    await screen.findByTestId("member-luis");
+
+    // Cancelling sends nothing.
+    await userEvent.click(screen.getByTestId("workspace-delete"));
+    let dialog = await screen.findByRole("alertdialog", { name: "¿Eliminar «Equipo QA»?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    expect(requests.some((r) => r.method === "DELETE")).toBe(false);
+
+    await userEvent.click(screen.getByTestId("workspace-delete"));
+    dialog = await screen.findByRole("alertdialog", { name: "¿Eliminar «Equipo QA»?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText("Workspace «Equipo QA» eliminado")).toBeInTheDocument();
+    expect(requests.filter((r) => r.method === "DELETE").map((r) => r.path)).toEqual(["/workspaces/ws-t"]);
+    // The page moves to the workspace that is left.
+    expect(await screen.findByRole("heading", { name: "Personal" })).toBeInTheDocument();
+  });
+
+  it("says to move or delete the projects first when the workspace has some (FIX-55)", async () => {
+    serve({
+      "GET /workspaces": { body: { workspaces: [PERSONAL, team("test_manager")] } },
+      "GET /workspaces/ws-t/invitations": { body: { invitations: [] } },
+      "DELETE /workspaces/ws-t": {
+        status: 409,
+        body: { code: "workspace_not_empty", message: "Move or delete its projects first." },
+      },
+    });
+    withWorkspaces(
+      <ToastProvider>
+        <WorkspaceMembersPage />
+      </ToastProvider>,
+      "/workspaces/members?id=ws-t",
+    );
+    await screen.findByTestId("member-luis");
+    await userEvent.click(screen.getByTestId("workspace-delete"));
+    const dialog = await screen.findByRole("alertdialog", { name: "¿Eliminar «Equipo QA»?" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }));
+    expect(
+      await screen.findByText("Este workspace todavía tiene proyectos. Muévelos a otro workspace o elimínalos antes."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Equipo QA" })).toBeInTheDocument();
+  });
+
+  it("only a Test Manager of a shared workspace sees «Eliminar workspace» (FIX-55)", async () => {
+    serve({ "GET /workspaces": { body: { workspaces: [PERSONAL, team("test_analyst")] } } });
+    const { unmount } = withWorkspaces(<WorkspaceMembersPage />, "/workspaces/members?id=ws-t");
+    await screen.findByTestId("member-luis");
+    expect(screen.queryByTestId("workspace-delete")).toBeNull();
+    unmount();
+
+    serve({ "GET /workspaces": { body: { workspaces: [PERSONAL] } } });
+    withWorkspaces(<WorkspaceMembersPage />, "/workspaces/members?id=ws-p");
+    expect(await screen.findByRole("heading", { name: "Personal" })).toBeInTheDocument();
+    expect(screen.queryByTestId("workspace-delete")).toBeNull();
   });
 
   it("has no accessibility violations", async () => {

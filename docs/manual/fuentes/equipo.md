@@ -38,7 +38,7 @@ Manager). «¿Qué puede hacer cada rol?», en «Miembros y roles», lo resume:
 
 | Rol | Qué puede hacer |
 | --- | --- |
-| Test Manager | Todo lo de un Test Analyst y, además, gestiona miembros, invitaciones y reglas, lleva proyectos al workspace, aprueba planes, crea los tokens de CI y los webhooks, y ve la auditoría del workspace. |
+| Test Manager | Todo lo de un Test Analyst y, además, gestiona miembros, invitaciones y reglas, elimina el workspace, lleva proyectos al workspace, aprueba planes, crea los tokens de CI y los webhooks, y ve la auditoría del workspace. |
 | Test Analyst | Escribe requisitos, casos y ciclos, edita el plan, ejecuta, importa resultados, gestiona defectos y aprueba casos (no planes). |
 | Automation Engineer | Escribe casos y configuraciones, ejecuta, importa resultados y gestiona defectos. |
 | Product Owner | Escribe requisitos, crea defectos (no los edita) y añade adjuntos; ve todo lo demás. |
@@ -86,15 +86,20 @@ workspace, apruebe planes o reasigne los tokens de CI si alguien se va.
   lo guardó. «Descartar» vuelve a la versión del servidor.
 - **Veo un aviso de solo lectura.** Tu rol en ese workspace es Viewer: puedes
   ver y exportar, pero no cambiar nada.
-- **«Ya no eres miembro de…».** Un Test Manager te quitó del workspace. La
-  copia de sus proyectos en tu equipo se borra cuando lo confirmas; lo que no
-  habías sincronizado no llega al servidor.
+- **«Este workspace todavía tiene proyectos».** Al pulsar «Eliminar
+  workspace», al final de «Miembros y roles»: Pharos solo elimina un workspace
+  sin proyectos. Llévalos a otro workspace o elimínalos y vuelve a intentarlo.
+- **«Ya no eres miembro de…».** Un Test Manager te quitó del workspace, o lo
+  eliminó. La copia de sus proyectos en tu equipo se borra cuando lo
+  confirmas; lo que no habías sincronizado no llega al servidor.
 
 ## Consejos
 
 - Invita a cada persona con el rol más bajo que le baste: un Test Analyst ya
   puede escribir, revisar y aprobar casos.
 - Ten al menos dos Test Manager en cada workspace compartido.
+- Elimina un workspace solo cuando el equipo ya no lo use: sus miembros
+  dejan de verlo en su próxima sincronización y no se puede deshacer.
 - Manda el código de invitación por un canal privado y con caducidad corta;
   si no sabes si llegó, revócalo y crea otro.
 - Al enviar algo a revisión, deja una nota que diga qué mirar: quien revisa

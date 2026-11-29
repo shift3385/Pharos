@@ -35,6 +35,12 @@
   --color-warning-text: #886308;
   --color-info-text: #2b6cac;
 
+  /* «Otro» result (NC-7): skipped plus imported non-standard statuses
+     (Cucumber undefined/ambiguous, CTRF pending/other, Allure unknown). A
+     violet, apart from success green, error red, warning amber and the greys
+     of «No ejecutado»; >= 3:1 on every surface in both themes (1.4.11). */
+  --color-status-other: #7c4dcc;
+
   /* Focus indicator: >= 3:1 against every surface it can sit on (1.4.11). The
      amber beacon is only 2.1:1 on white, so light mode focuses in navy; the
      navy sidebar keeps amber in both themes. */
@@ -124,6 +130,7 @@
   --color-error-text: #f09595;
   --color-warning-text: #e0b341;
   --color-info-text: #6fb1ec;
+  --color-status-other: #a98ae8;
 
   --color-focus: #f2a33c;
   --color-focus-on-navy: #f2a33c;
