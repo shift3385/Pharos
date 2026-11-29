@@ -1656,7 +1656,16 @@ development and tests; compiled with `tsc` to `dist/` for production by
 either a native service or the `db` container of the root `docker-compose.yml`
 (`postgres:15-alpine`). Layered per domain module (routes → service/merge →
 repository), with a minimal forward-only SQL migration runner (`db/migrate.ts` +
-`migrations/`) that the server also runs on start. A migration may have a
+`migrations/`) that the server also runs on start. Before it, `db/ensureDatabase.ts`
+(FIX-54) creates the database of `DATABASE_URL` when Postgres answers that it
+does not exist (`3D000`): `CREATE DATABASE` from the `postgres` maintenance
+database (then `template1`) with the same account, logging that it did. Other
+connection errors pass through unchanged. When it cannot create it (no
+`CREATEDB` right, no maintenance database), start-up and `npm run migrate`
+stop with a `DatabaseSetupError` that prints the `psql` command (as
+`postgres`, `OWNER` the account of the URL) and the pgAdmin steps. A
+mistyped database name in `DATABASE_URL` therefore gives an empty server
+named in the log, not an error. A migration may have a
 TypeScript data step (`DATA_STEPS` in `migrate.ts`, the twin of the desktop's
 `RUST_STEPS`), run right after its SQL in the same transaction: if it throws,
 the SQL is rolled back and the migration is not recorded. The first is
