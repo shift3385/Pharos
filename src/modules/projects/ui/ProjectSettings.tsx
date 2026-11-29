@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { Archive, Check, Download, Trash2 } from "lucide-react";
+import { Archive, Check, Download, Share2, Trash2, Users } from "lucide-react";
+import { ShareProjectDialog, can, useWorkspace } from "@modules/workspaces";
 import { projectCaseCount } from "@modules/test-cases";
 import { projectHasPlan } from "@modules/test-plan";
 import { projectCardCount } from "@modules/planner";
@@ -90,6 +91,53 @@ function PlanHistoryCard({ project, onSaved }: { project: Project; onSaved: () =
           </label>
         ))}
       </fieldset>
+    </section>
+  );
+}
+
+/** «Workspace» (NC-13): where the project lives and, for a personal one, the
+ *  way to share it with the team, here as well as in the list's «⋯». */
+function WorkspaceCard({ project, onSaved }: { project: Project; onSaved: () => void }) {
+  const { t } = useTranslation();
+  const { available, workspaces } = useWorkspace();
+  const [sharing, setSharing] = useState(false);
+  if (!available) return null;
+  const home = workspaces.find((w) => w.id === project.workspaceId);
+  // A project still in this device's own workspace is the personal one's.
+  const personal = !home || home.kind === "personal";
+  const canShare = personal && workspaces.some((w) => w.kind === "shared" && can(w.role, "members.manage"));
+  return (
+    <section className="pj-card-box pj-card-box--row" aria-labelledby="pj-workspace-title">
+      <span className="pj-card-box__icon" aria-hidden="true">
+        <Users size={18} />
+      </span>
+      <div className="pj-card-box__text">
+        <h2 id="pj-workspace-title" className="pj-section-title">
+          {t("projects.settings.workspace")}
+        </h2>
+        <p className="pj-card-box__desc" data-testid="project-workspace">
+          {personal
+            ? t("projects.settings.workspacePersonal")
+            : t("projects.settings.workspaceIn", { workspace: home.name })}
+        </p>
+      </div>
+      {canShare && (
+        <button type="button" className="header-action" onClick={() => setSharing(true)} data-testid="settings-share">
+          <Share2 size={16} aria-hidden="true" />
+          <span className="header-action__label">{t("workspaces.share.action")}</span>
+        </button>
+      )}
+      {sharing && (
+        <ShareProjectDialog
+          projectId={project.id}
+          projectName={project.name}
+          onCancel={() => setSharing(false)}
+          onDone={() => {
+            setSharing(false);
+            onSaved();
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -236,6 +284,8 @@ export function ProjectSettings({ project, onSaved }: { project: Project; onSave
       <RiskBandsCard project={project} onSaved={onSaved} />
 
       <PlanHistoryCard project={project} onSaved={onSaved} />
+
+      <WorkspaceCard project={project} onSaved={onSaved} />
 
       <section className="pj-card-box pj-card-box--row" aria-labelledby="pj-export-title">
         <span className="pj-card-box__icon" aria-hidden="true">

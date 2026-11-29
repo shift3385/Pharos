@@ -167,6 +167,12 @@ En «Administración › Auditoría», el Test Manager de un workspace compartid
 
 ![Quitar a alguien del workspace](img/equipo/23-quitar-miembro.png)
 
+### 20.24. Eliminar un workspace compartido
+
+«Eliminar workspace», al final de «Miembros y roles», solo lo ve un Test Manager de un workspace compartido. Pide confirmación: todos sus miembros dejan de verlo, la copia de cada equipo se borra en su próxima sincronización y sus invitaciones dejan de valer. No se puede deshacer, y Pharos solo lo elimina si ya no tiene proyectos. Aquí Liomar cancela: «Equipo QA» todavía tiene el proyecto «Pharos».
+
+![Eliminar un workspace compartido](img/equipo/24-eliminar-workspace.png)
+
 ## Qué puede hacer cada rol
 
 Cada miembro tiene un rol en cada workspace (en «Personal» eres siempre Test
@@ -174,7 +180,7 @@ Manager). «¿Qué puede hacer cada rol?», en «Miembros y roles», lo resume:
 
 | Rol | Qué puede hacer |
 | --- | --- |
-| Test Manager | Todo lo de un Test Analyst y, además, gestiona miembros, invitaciones y reglas, lleva proyectos al workspace, aprueba planes, crea los tokens de CI y los webhooks, y ve la auditoría del workspace. |
+| Test Manager | Todo lo de un Test Analyst y, además, gestiona miembros, invitaciones y reglas, elimina el workspace, lleva proyectos al workspace, aprueba planes, crea los tokens de CI y los webhooks, y ve la auditoría del workspace. |
 | Test Analyst | Escribe requisitos, casos y ciclos, edita el plan, ejecuta, importa resultados, gestiona defectos y aprueba casos (no planes). |
 | Automation Engineer | Escribe casos y configuraciones, ejecuta, importa resultados y gestiona defectos. |
 | Product Owner | Escribe requisitos, crea defectos (no los edita) y añade adjuntos; ve todo lo demás. |
@@ -204,12 +210,16 @@ workspace, apruebe planes o reasigne los tokens de CI si alguien se va.
   la ha usado, y si dice «Caducada», revócala y crea otra.
 - **«Este código ya se usó o caducó».** Cada código sirve una vez. Revoca la
   invitación y crea otra.
-- **No veo «Compartir con un workspace…».** Aparece en «Proyectos» con tu
-  workspace «Personal» elegido, y solo si eres Test Manager de algún workspace
-  compartido.
-- **«… todavía no está en el servidor».** Acabas de crear el proyecto y aún no
-  se había enviado: Pharos lo envía en ese momento. Vuelve a pulsar «Mover y
-  compartir» en unos segundos.
+- **No veo «Compartir con un workspace…».** Aparece en el «⋯» de un proyecto
+  de «Proyectos» con tu workspace «Personal» elegido, y en «Ajustes» de ese
+  proyecto, en la tarjeta «Workspace». En los dos casos, solo si eres Test
+  Manager de algún workspace compartido.
+- **«… aún no está en el servidor: enviándolo para moverlo…».** Acabas de
+  crear el proyecto y aún no se había enviado: Pharos lo envía y lo mueve sin
+  que hagas nada. Si dice que no se pudo enviar, comprueba la conexión y
+  vuelve a pulsar «Mover y compartir».
+- **«Nuevo proyecto» está desactivado en el workspace del equipo.** Solo su
+  Test Manager crea proyectos allí. Debajo del botón se dice tu rol.
 - **«Aprobar versión N» está en gris.** El aviso de al lado dice por qué: eres
   su autor y el workspace pide aprobación independiente, o tu rol no aprueba
   eso (un Test Analyst aprueba casos, no planes). Pide la revisión a otra
@@ -218,15 +228,20 @@ workspace, apruebe planes o reasigne los tokens de CI si alguien se va.
   lo guardó. «Descartar» vuelve a la versión del servidor.
 - **Veo un aviso de solo lectura.** Tu rol en ese workspace es Viewer: puedes
   ver y exportar, pero no cambiar nada.
-- **«Ya no eres miembro de…».** Un Test Manager te quitó del workspace. La
-  copia de sus proyectos en tu equipo se borra cuando lo confirmas; lo que no
-  habías sincronizado no llega al servidor.
+- **«Este workspace todavía tiene proyectos».** Al pulsar «Eliminar
+  workspace», al final de «Miembros y roles»: Pharos solo elimina un workspace
+  sin proyectos. Llévalos a otro workspace o elimínalos y vuelve a intentarlo.
+- **«Ya no eres miembro de…».** Un Test Manager te quitó del workspace, o lo
+  eliminó. La copia de sus proyectos en tu equipo se borra cuando lo
+  confirmas; lo que no habías sincronizado no llega al servidor.
 
 ## Consejos
 
 - Invita a cada persona con el rol más bajo que le baste: un Test Analyst ya
   puede escribir, revisar y aprobar casos.
 - Ten al menos dos Test Manager en cada workspace compartido.
+- Elimina un workspace solo cuando el equipo ya no lo use: sus miembros
+  dejan de verlo en su próxima sincronización y no se puede deshacer.
 - Manda el código de invitación por un canal privado y con caducidad corta;
   si no sabes si llegó, revócalo y crea otro.
 - Al enviar algo a revisión, deja una nota que diga qué mirar: quien revisa

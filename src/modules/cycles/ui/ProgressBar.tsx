@@ -30,7 +30,7 @@ export function ProgressBar({ summary }: { summary: ProgressSummary }) {
         <span className="cy-progress__seg" data-tone="success" style={{ width: `${share(summary.passed)}%` }} />
         <span className="cy-progress__seg" data-tone="error" style={{ width: `${share(summary.failed)}%` }} />
         <span className="cy-progress__seg" data-tone="warning" style={{ width: `${share(summary.blocked)}%` }} />
-        <span className="cy-progress__seg" data-tone="info" style={{ width: `${share(rest)}%` }} />
+        <span className="cy-progress__seg" data-tone="other" style={{ width: `${share(rest)}%` }} />
       </span>
       <span className="cy-progress__text">
         {summary.total === 0 ? t("cycles.progress.none") : `${summary.executed}/${summary.total} · ${formatPercent(passed, { digits: 0 })}`}

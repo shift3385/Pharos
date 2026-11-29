@@ -1,6 +1,6 @@
 {
   "version": "0.6.0-beta.2",
-  "date": "2026-11-21",
+  "date": "2026-11-22",
   "steps": [
     {
       "chapter": "preparacion",
@@ -539,7 +539,7 @@
       "n": 17,
       "id": "perfil-guardar",
       "title": "Cambiar el alias y el nombre",
-      "caption": "Corrige lo que haga falta y pulsa «Guardar» (o Intro). En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil y su número de revisión, que sube con cada cambio. Los cambios llegan a tus otros equipos con la siguiente sincronización.",
+      "caption": "Corrige lo que haga falta y pulsa «Guardar» (o Intro); el botón solo se activa cuando hay algún cambio. En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil. Los cambios llegan a tus otros equipos con la siguiente sincronización.",
       "covers": [
         "action:profile-save"
       ],
@@ -8815,14 +8815,14 @@
       "focus": {
         "x": 279,
         "y": 226,
-        "w": 1130,
+        "w": 1124,
         "h": 440
       },
       "cuts": [
         {
           "x": 279,
           "y": 226,
-          "w": 1130,
+          "w": 1124,
           "h": 203,
           "r": 6,
           "edge": true,
@@ -8833,7 +8833,7 @@
         {
           "x": 279,
           "y": 562,
-          "w": 1130,
+          "w": 1124,
           "h": 105,
           "r": 6,
           "edge": true,
@@ -9115,14 +9115,14 @@
       "focus": {
         "x": 279,
         "y": 226,
-        "w": 1130,
+        "w": 1124,
         "h": 203
       },
       "cuts": [
         {
           "x": 279,
           "y": 226,
-          "w": 1130,
+          "w": 1124,
           "h": 203,
           "r": 6,
           "edge": true,
@@ -9247,15 +9247,15 @@
       "focus": {
         "x": 304,
         "y": 498,
-        "w": 1074,
-        "h": 464
+        "w": 1080,
+        "h": 343
       },
       "cuts": [
         {
           "x": 286,
-          "y": 438,
-          "w": 1110,
-          "h": 462,
+          "y": 480,
+          "w": 1116,
+          "h": 379,
           "r": 0,
           "edge": false,
           "unit": 0,
@@ -9274,6 +9274,22 @@
         "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx"
       ],
       "image": "equipo/23-quitar-miembro.png",
+      "viewport": {
+        "height": 900,
+        "width": 1440
+      },
+      "status": "passed"
+    },
+    {
+      "chapter": "equipo",
+      "n": 24,
+      "id": "eliminar-workspace",
+      "title": "Eliminar un workspace compartido",
+      "caption": "«Eliminar workspace», al final de «Miembros y roles», solo lo ve un Test Manager de un workspace compartido. Pide confirmación: todos sus miembros dejan de verlo, la copia de cada equipo se borra en su próxima sincronización y sus invitaciones dejan de valer. No se puede deshacer, y Pharos solo lo elimina si ya no tiene proyectos. Aquí Liomar cancela: «Equipo QA» todavía tiene el proyecto «Pharos».",
+      "covers": [
+        "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx"
+      ],
+      "image": "equipo/24-eliminar-workspace.png",
       "viewport": {
         "height": 900,
         "width": 1440
@@ -9431,14 +9447,14 @@
       "status": "passed",
       "focus": {
         "x": 304,
-        "y": 250,
+        "y": 160,
         "w": 1074,
         "h": 312
       },
       "cuts": [
         {
           "x": 304,
-          "y": 250,
+          "y": 160,
           "w": 288,
           "h": 40,
           "r": 6,
@@ -9449,7 +9465,7 @@
         },
         {
           "x": 604,
-          "y": 268,
+          "y": 178,
           "w": 778,
           "h": 298,
           "r": 0,
@@ -9578,7 +9594,7 @@
       "n": 14,
       "id": "tokens-personales",
       "title": "Tokens personales",
-      "caption": "Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.",
+      "caption": "Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. A diferencia de ellos, puede no caducar: «Sin caducidad» lo deja funcionando hasta que lo revoques, y el diálogo avisa del riesgo. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.",
       "covers": [
         "dialogs:src/modules/integrations/ui/PersonalTokensSection.tsx"
       ],

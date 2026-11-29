@@ -50,7 +50,7 @@ export function authRoutes(
   });
 
   app.post("/auth/login", async (req, reply) => {
-    const session = await service.login(loginSchema.parse(req.body));
+    const session = await service.login(loginSchema.parse(req.body), req.ip);
     return reply.send(session);
   });
 
@@ -93,7 +93,7 @@ export function authRoutes(
   });
 
   app.post("/auth/recover", async (req) => {
-    return account.recover(recoverSchema.parse(req.body));
+    return account.recover(recoverSchema.parse(req.body), req.ip);
   });
 
   app.post("/auth/reset/request", async (req, reply) => {
@@ -103,12 +103,12 @@ export function authRoutes(
   });
 
   app.post("/auth/reset/check", async (req) => {
-    return account.checkReset(resetTokenSchema.parse(req.body).token);
+    return account.checkReset(resetTokenSchema.parse(req.body).token, req.ip);
   });
 
   app.post("/auth/reset/confirm", async (req, reply) => {
     const { token, newPassword } = resetConfirmSchema.parse(req.body);
-    await account.confirmReset(token, newPassword);
+    await account.confirmReset(token, newPassword, req.ip);
     return reply.code(204).send();
   });
 }

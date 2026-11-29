@@ -495,7 +495,7 @@
 }
 
 .home-legend__swatch[data-tone="other"] {
-  background: var(--color-text-muted);
+  background: var(--color-status-other);
 }
 
 .home-legend__swatch[data-tone="none"] {
@@ -590,7 +590,7 @@
 }
 
 .home-exec__bar > [data-tone="other"] {
-  background: var(--color-text-muted);
+  background: var(--color-status-other);
 }
 
 /* ---- Criterios de salida ---- */
@@ -1569,7 +1569,7 @@ button.home-daily__data {
 
 .home-lines__series[data-series="others"] path,
 .home-lines__series[data-series="others"] circle {
-  --series: var(--color-text-muted);
+  --series: var(--color-status-other);
 }
 
 .home-lines__series path {
@@ -1630,7 +1630,7 @@ button.home-daily__data {
 .home-lines__key[data-series="others"] {
   background: repeating-linear-gradient(
     90deg,
-    var(--color-text-muted) 0 4px,
+    var(--color-status-other) 0 4px,
     transparent 4px 6px
   );
 }

@@ -16,4 +16,13 @@ riskBandLow?: number, riskBandMedium?: number,
  * Authenticated user that owns the project (set on create; never changed
  * by an update).
  */
-ownerId?: string, };
+ownerId?: string, 
+/**
+ * Where a new project goes (NC-13): the workspace selected in the
+ * sidebar. A shared one keeps it there, if the account's role allows
+ * `project.manage`; none, the personal or the device's own leaves it in
+ * the local workspace, which the next sync moves to the personal one, as
+ * before. Ignored by an update: a project changes workspace only by
+ * `move-project`.
+ */
+workspaceId?: string, };

@@ -1496,10 +1496,17 @@
       "email_in_use": "That email is already registered.",
       "validation_error": "Please check the details you entered.",
       "rate_limited": "Too many attempts. Wait a moment and try again.",
+      "rate_limited_wait": "Too many attempts. Wait {{wait}} and try again.",
       "network": "Can't connect to {{host}}. Check your connection; if you had signed in on this computer before, the app opens with your local data.",
       "generic": "Something went wrong. Please try again.",
       "account_other_server": "This account already has data on this computer from another server ({{host}}). To keep them apart, sign in to that server or use another account.",
       "account_disabled": "This account is disabled. Ask the server administrator to enable it."
+    },
+    "wait": {
+      "seconds_one": "{{count}} second",
+      "seconds_other": "{{count}} seconds",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
     },
     "forgot": "Forgot your password?",
     "recover": {
@@ -1528,9 +1535,11 @@
       "badLink": "That does not look like the link from the email. Copy all of it.",
       "continue": "Continue",
       "error": {
-        "invalid_recovery": "The email or the code is not valid.",
+        "invalid_recovery": "Check the email and the code. Each code works only once.",
+        "same_password": "The new password is the same as the current one. Choose another: your code was not used up.",
         "invalid_reset_token": "This link is not valid or has expired. Links last 30 minutes and work once.",
-        "rate_limited": "Too many attempts. Wait 15 minutes and try again.",
+        "rate_limited": "Too many attempts. Wait a moment and try again.",
+        "rate_limited_wait": "Too many attempts. Wait {{wait}} and try again.",
         "validation_error": "Check the data: the password needs at least 8 characters.",
         "email_reset_disabled": "This server does not send email. Use a recovery code."
       }
@@ -1586,6 +1595,8 @@
     "title": "Projects",
     "subtitle": "Each project is a folder with its test plan and its test cases.",
     "new": "New project",
+    "newIn": "It will be created in «{{workspace}}».",
+    "newForbidden": "You cannot create projects in «{{workspace}}»: your role there is {{role}}. Ask a Test Manager to create it, or create one in Personal and share it afterwards.",
     "exportAll": "Export all",
     "exporting": "Exporting…",
     "exportProject": "Export project (ZIP)",
@@ -1688,6 +1699,9 @@
       "general": "General",
       "generalDesc": "Name and numbering of the test cases.",
       "exportDesc": "Test plan as PDF, cases as .xlsx and .feature, and the traceability matrix.",
+      "workspace": "Workspace",
+      "workspaceIn": "This project is in «{{workspace}}».",
+      "workspacePersonal": "This project is in your Personal workspace: only you see it. Share it so your team sees it.",
       "exportZip": "Export ZIP",
       "lossLabel": "Will be deleted",
       "lossPlans_one": "1 plan",
@@ -1827,7 +1841,6 @@
     "auditTitle": "Audit",
     "createdAt": "Created",
     "updatedAt": "Updated",
-    "revision": "Revision",
     "preferences": "Preferences",
     "language": "Language",
     "theme": "Theme",
@@ -5510,6 +5523,15 @@
       "disabled": "Disabled",
       "disabledHint": "A server administrator disabled this account: it cannot sign in or sync, and does not count as an active member."
     },
+    "delete": {
+      "title": "Delete workspace",
+      "hint": "Deletes it for all its members, and its invitations stop working. Only possible once it has no projects: move them to another workspace or delete them first.",
+      "action": "Delete workspace",
+      "confirmTitle": "Delete “{{workspace}}”?",
+      "confirm": "All its members, you included, will stop seeing it. Each device's copy is deleted on its next sync. This cannot be undone.",
+      "confirmLabel": "Delete",
+      "done": "Workspace “{{workspace}}” deleted"
+    },
     "invite": {
       "title": "Invite to {{name}}",
       "role": "Role",
@@ -5566,7 +5588,8 @@
       "submit": "Move and share",
       "done": "“{{name}}” is now in “{{workspace}}”",
       "notManager": "you are {{role}}",
-      "notSynced": "«{{name}}» is not on the server yet: Pharos is sending it now. Press «Move and share» again in a few seconds."
+      "sending": "«{{name}}» is not on the server yet: sending it to move it…",
+      "notSynced": "«{{name}}» is not on the server yet and could not be sent now. Check the connection and press «Move and share» again."
     },
     "readOnly": "Read only. Your role in “{{name}}” is {{role}}: you can view and export, but not change anything.",
     "revoked": {
@@ -5588,7 +5611,8 @@
       "lastManager": "The workspace needs another Test Manager first.",
       "personal": "A personal workspace has no other members.",
       "offline": "You need a connection to the server for this.",
-      "generic": "It could not be completed. Try again."
+      "generic": "It could not be completed. Try again.",
+      "notEmpty": "This workspace still has projects. Move them to another workspace or delete them first."
     },
     "rules": {
       "title": "Rules",
@@ -5633,6 +5657,9 @@
       "scopeRequired": "Choose at least one permission.",
       "expires": "Expires",
       "expiresHint": "One year at most.",
+      "expiresHintPersonal": "One year at most, or no expiry.",
+      "noExpiry": "No expiry",
+      "noExpiryWarning": "A token without expiry works until you revoke it. Anyone who gets it can act as you with no time limit. Choose a date unless you really need one, and revoke it as soon as you stop using it.",
       "inDays_one": "In {{count}} day · {{date}}",
       "inDays_other": "In {{count}} days · {{date}}",
       "actsAsYouProject": "This token will act with your permissions in «{{workspace}}». If you stop being a member, it stops working until another Test Manager reassigns it.",

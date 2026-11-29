@@ -10,6 +10,7 @@ import { projectApi } from "../api/projectApi";
 import { projectRows } from "../model/projectRows";
 import type { ProjectRow } from "../model/projectTable";
 import { ProjectsPage } from "./ProjectsPage";
+import { WorkspaceContext, can, type Workspace, type WorkspaceContextValue } from "@modules/workspaces";
 
 const now = Date.now();
 const ago = (h: number) => new Date(now - h * 3_600_000).toISOString();
@@ -215,5 +216,72 @@ describe("Proyectos when an action fails", () => {
     await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
     await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
     expect(projectApi.get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("«Nuevo proyecto» in a shared workspace (NC-13)", () => {
+  const PERSONAL: Workspace = { id: "ws-p", name: "Personal", kind: "personal", role: "test_manager", members: [] };
+  const team = (role: Workspace["role"]): Workspace => ({ id: "ws-t", name: "Pharos", kind: "shared", role, members: [] });
+
+  function renderIn(current: Workspace) {
+    const value: WorkspaceContextValue = {
+      available: true,
+      workspaces: [PERSONAL, current],
+      current,
+      setCurrent: () => {},
+      role: current.role,
+      can: (cap) => can(current.role, cap),
+      reload: async () => {},
+    };
+    return renderWithProviders(
+      <WorkspaceContext.Provider value={value}>
+        <Routes>
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId/:section" element={<p>dentro</p>} />
+        </Routes>
+      </WorkspaceContext.Provider>,
+      { route: "/projects" },
+    );
+  }
+
+  it("a Test Manager creates it in the workspace selected, and its projects are listed", async () => {
+    setViewportWidth(1440);
+    vi.mocked(projectRows).mockResolvedValueOnce([
+      { ...ROWS[1], id: "mine", name: "Personal suyo", workspaceId: "ws-p" },
+      { ...ROWS[2], id: "team", name: "Del equipo", workspaceId: "ws-t" },
+    ]);
+    renderIn(team("test_manager"));
+    expect(await screen.findAllByText("Del equipo")).not.toHaveLength(0);
+    expect(screen.queryByText("Personal suyo")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Nuevo proyecto" }));
+    const wizard = screen.getByRole("dialog", { name: "Nuevo proyecto" });
+    expect(within(wizard).getByTestId("new-project-workspace")).toHaveTextContent("Se creará en «Pharos».");
+    await userEvent.click(within(wizard).getByRole("button", { name: "Siguiente" }));
+    await userEvent.type(within(wizard).getByRole("textbox", { name: /Nombre/ }), "Pagos{Enter}");
+    expect(await screen.findByText("dentro")).toBeInTheDocument();
+    expect(projectApi.create).toHaveBeenCalledWith(expect.objectContaining({ name: "Pagos", workspaceId: "ws-t" }));
+  });
+
+  it("without the role the button is off and says why", async () => {
+    setViewportWidth(1440);
+    renderIn(team("test_analyst"));
+    const button = await screen.findByRole("button", { name: "Nuevo proyecto" });
+    expect(button).toBeDisabled();
+    const why = "No puedes crear proyectos en «Pharos»: tu rol allí es Test Analyst.";
+    expect(screen.getByTestId("new-project-blocked")).toHaveTextContent(why);
+    expect(button).toHaveAttribute("title", expect.stringContaining(why));
+    expect(button).toHaveAccessibleDescription(expect.stringContaining(why));
+  });
+
+  it("in Personal nothing changes: no workspace is sent", async () => {
+    setViewportWidth(1440);
+    renderIn(PERSONAL);
+    await userEvent.click(await screen.findByRole("button", { name: "Nuevo proyecto" }));
+    const wizard = screen.getByRole("dialog", { name: "Nuevo proyecto" });
+    expect(within(wizard).queryByTestId("new-project-workspace")).toBeNull();
+    await userEvent.click(within(wizard).getByRole("button", { name: "Siguiente" }));
+    await userEvent.type(within(wizard).getByRole("textbox", { name: /Nombre/ }), "Solo{Enter}");
+    expect(await screen.findByText("dentro")).toBeInTheDocument();
+    expect(vi.mocked(projectApi.create).mock.calls[0][0]).not.toHaveProperty("workspaceId");
   });
 });

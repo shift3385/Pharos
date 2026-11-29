@@ -2,7 +2,7 @@
 
 # Manual de usuario de Pharos
 
-Versión **0.6.0-beta.2** · generado el 21 de noviembre de 2026 a partir de las pruebas guiadas (`e2e/tours/`).
+Versión **0.6.0-beta.2** · generado el 22 de noviembre de 2026 a partir de las pruebas guiadas (`e2e/tours/`).
 
 Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es también una prueba automática: si la aplicación cambia, `npm run manual` vuelve a recorrerla, rehace las capturas y regenera el manual (Markdown y PDF).
 
@@ -33,7 +33,7 @@ Este manual explica, pantalla a pantalla, cómo se usa Pharos. Cada paso es tamb
 17. [Asistente de IA](17-ia.md) (18 pasos)
 18. [Pantallas estrechas y móvil](18-movil.md) (8 pasos)
 19. [Si algo sale mal](19-errores.md) (4 pasos)
-20. [Trabajo en equipo](20-equipo.md) (23 pasos)
+20. [Trabajo en equipo](20-equipo.md) (24 pasos)
 21. [Integraciones](21-integraciones.md) (14 pasos)
 
 - [Apéndice. Atajos de teclado](A-atajos-de-teclado.md)

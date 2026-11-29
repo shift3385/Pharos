@@ -98,6 +98,10 @@ export async function projectWorkspaces(): Promise<Record<string, string>> {
 export const workspacesApi = {
   create: (name: string) => serverApi.post<Workspace>("/workspaces", { name }),
   rename: (id: string, name: string) => serverApi.patch<Workspace>(`/workspaces/${id}`, { name }),
+  /** Deletes a shared workspace (a Test Manager of it). The server refuses
+   *  one with live projects (`workspace_not_empty`); its members lose it on
+   *  their next sync. */
+  remove: (id: string) => serverApi.remove(`/workspaces/${id}`, id),
   members: async (id: string): Promise<Member[]> => {
     const list = (await serverApi.get<{ workspaces: Workspace[] }>("/workspaces")).workspaces;
     return list.find((w) => w.id === id)?.members ?? [];

@@ -21,7 +21,10 @@ import { API_SCOPES, SCOPE_CAPABILITY, type ApiScope } from "./scopes.js";
 import { hashToken, newToken, parseToken, type TokenKind } from "./tokenFormat.js";
 import { personNameSql } from "../auth/personName.js";
 
-/** Longest life of a token: one year (approved 2026-11-18, decision 4). */
+/** Longest dated life of a token: one year (approved 2026-11-18, decision 4).
+ *  A personal token may instead have no expiry at all (NC-2, ADR-0052
+ *  amendment A, approved 2026-11-28): `expiresAt` null. Project tokens
+ *  always expire. */
 export const MAX_TOKEN_DAYS = 366;
 /** Live project tokens per workspace and personal tokens per person. */
 export const MAX_PROJECT_TOKENS = 50;
@@ -49,7 +52,8 @@ export interface TokenView {
   scopes: ApiScope[];
   owner: { id: string; name: string };
   createdAt: string;
-  expiresAt: string;
+  /** Null: a personal token without expiry («Sin caducidad»). */
+  expiresAt: string | null;
   lastUsedAt: string | null;
   /** Only for whoever manages the token (owner, Test Manager, administrator). */
   lastUsedIp?: string | null;
@@ -78,7 +82,7 @@ export interface ApiPrincipal {
   workspaceId: string | null;
   projectId: string | null;
   scopes: ApiScope[];
-  expiresAt: string;
+  expiresAt: string | null;
 }
 
 export const TokenErrors = {
@@ -109,7 +113,7 @@ interface Row {
   owner_user_id: string;
   owner_name: string;
   created_at: Date;
-  expires_at: Date;
+  expires_at: Date | null;
   last_used_at: Date | null;
   last_used_ip: string | null;
   revoked_at: Date | null;
@@ -136,7 +140,7 @@ const SELECT = `
     LEFT JOIN documents p ON p.workspace_id = t.workspace_id AND p.entity = 'project' AND p.entity_id = t.project_id`;
 
 function view(r: Row, withIp: boolean, now = Date.now()): TokenView {
-  const expired = r.expires_at.getTime() <= now;
+  const expired = r.expires_at !== null && r.expires_at.getTime() <= now;
   const status: TokenStatus = r.revoked_at
     ? "revoked"
     : expired
@@ -156,12 +160,13 @@ function view(r: Row, withIp: boolean, now = Date.now()): TokenView {
     scopes: r.scopes.filter((s): s is ApiScope => (API_SCOPES as readonly string[]).includes(s)),
     owner: { id: r.owner_user_id, name: r.owner_name },
     createdAt: r.created_at.toISOString(),
-    expiresAt: r.expires_at.toISOString(),
+    expiresAt: r.expires_at?.toISOString() ?? null,
     lastUsedAt: r.last_used_at?.toISOString() ?? null,
     ...(withIp ? { lastUsedIp: r.last_used_ip } : {}),
     status,
     inactiveReason: status !== "inactive" ? null : r.owner_disabled ? "owner_disabled" : "owner_left",
-    expiringSoon: status === "active" && r.expires_at.getTime() - now <= EXPIRING_DAYS * DAY_MS,
+    expiringSoon:
+      status === "active" && r.expires_at !== null && r.expires_at.getTime() - now <= EXPIRING_DAYS * DAY_MS,
     revokedAt: r.revoked_at?.toISOString() ?? null,
     revokeReason: r.revoke_reason,
   };
@@ -191,8 +196,12 @@ export interface PersonalTokenInput {
   /** Limit the token to one workspace of the owner; null: all of theirs. */
   workspaceId: string | null;
   scopes: ApiScope[];
-  expiresAt: string;
+  /** Null: no expiry (NC-2, ADR-0052 amendment A). */
+  expiresAt: string | null;
 }
+
+/** A token still counts and works: not revoked and not expired. */
+const LIVE_SQL = `revoked_at IS NULL AND (expires_at IS NULL OR expires_at > now())`;
 
 export function createApiTokenService(pool: Pool, clock: ServerClock) {
   async function inTx<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {
@@ -261,7 +270,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
       workspaceId: string | null;
       projectId: string | null;
       scopes: ApiScope[];
-      expiresAt: Date;
+      expiresAt: Date | null;
     },
   ): Promise<{ id: string; raw: string }> {
     const tok = newToken(t.kind);
@@ -316,7 +325,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
         );
         if (!project.rowCount) throw TokenErrors.projectNotInWorkspace();
         const live = await c.query<{ n: string }>(
-          `SELECT count(*) AS n FROM api_tokens WHERE kind = 'project' AND workspace_id = $1 AND revoked_at IS NULL AND expires_at > now()`,
+          `SELECT count(*) AS n FROM api_tokens WHERE kind = 'project' AND workspace_id = $1 AND ${LIVE_SQL}`,
           [workspaceId],
         );
         if (Number(live.rows[0].n) >= MAX_PROJECT_TOKENS) throw TokenErrors.limit(MAX_PROJECT_TOKENS);
@@ -331,7 +340,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
           expiresAt,
         });
         const r = (await row(c, made.id))!;
-        await audit(c, userId, r, "create", { name: [null, r.name], scopes: [null, r.scopes], expiresAt: [null, r.expires_at.toISOString()] }, {});
+        await audit(c, userId, r, "create", { name: [null, r.name], scopes: [null, r.scopes], expiresAt: [null, r.expires_at?.toISOString() ?? null] }, {});
         return made;
       });
       return { token: id.raw, view: view((await row(pool, id.id))!, true) };
@@ -349,7 +358,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
     async rotateProject(userId: string, workspaceId: string, tokenId: string, overlapHours: number): Promise<IssuedToken> {
       const made = await inTx(async (c) => {
         const r = await managedToken(c, userId, workspaceId, tokenId);
-        if (r.revoked_at || r.expires_at.getTime() <= Date.now()) throw TokenErrors.notFound();
+        if (r.revoked_at || (r.expires_at && r.expires_at.getTime() <= Date.now())) throw TokenErrors.notFound();
         const next = await insert(c, {
           kind: "project",
           name: r.name,
@@ -402,11 +411,11 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
     },
 
     async createPersonal(userId: string, input: PersonalTokenInput): Promise<IssuedToken> {
-      const expiresAt = expiry(input.expiresAt);
+      const expiresAt = input.expiresAt === null ? null : expiry(input.expiresAt);
       const made = await inTx(async (c) => {
         if (input.workspaceId) await requireMembership(c, userId, input.workspaceId);
         const live = await c.query<{ n: string }>(
-          `SELECT count(*) AS n FROM api_tokens WHERE kind = 'personal' AND owner_user_id = $1 AND revoked_at IS NULL AND expires_at > now()`,
+          `SELECT count(*) AS n FROM api_tokens WHERE kind = 'personal' AND owner_user_id = $1 AND ${LIVE_SQL}`,
           [userId],
         );
         if (Number(live.rows[0].n) >= MAX_PERSONAL_TOKENS) throw TokenErrors.limit(MAX_PERSONAL_TOKENS);
@@ -421,7 +430,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
           expiresAt,
         });
         const r = (await row(c, t.id))!;
-        await audit(c, userId, r, "create", { name: [null, r.name], scopes: [null, r.scopes], expiresAt: [null, r.expires_at.toISOString()] }, {});
+        await audit(c, userId, r, "create", { name: [null, r.name], scopes: [null, r.scopes], expiresAt: [null, r.expires_at?.toISOString() ?? null] }, {});
         return t;
       });
       return { token: made.raw, view: view((await row(pool, made.id))!, true) };
@@ -459,7 +468,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
     async adminRevokeAll(adminId: string, targetUserId: string): Promise<number> {
       return inTx(async (c) => {
         const { rows } = await c.query<Row>(
-          `${SELECT} WHERE t.owner_user_id = $1 AND t.revoked_at IS NULL AND t.expires_at > now()`,
+          `${SELECT} WHERE t.owner_user_id = $1 AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > now())`,
           [targetUserId],
         );
         for (const r of rows) await revokeRow(c, adminId, r, "admin");
@@ -477,7 +486,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
       const r = rows[0];
       if (!r) throw TokenErrors.invalid();
       if (r.revoked_at) throw TokenErrors.revoked();
-      if (r.expires_at.getTime() <= Date.now()) throw TokenErrors.expired();
+      if (r.expires_at && r.expires_at.getTime() <= Date.now()) throw TokenErrors.expired();
       // SEC-12: a disabled account's tokens are suspended, not revoked: the
       // same 403 as its sessions, and they work again once it is re-enabled.
       if (r.owner_disabled) throw AuthErrors.accountDisabled();
@@ -496,7 +505,7 @@ export function createApiTokenService(pool: Pool, clock: ServerClock) {
         workspaceId: r.workspace_id,
         projectId: r.project_id,
         scopes: r.scopes as ApiScope[],
-        expiresAt: r.expires_at.toISOString(),
+        expiresAt: r.expires_at?.toISOString() ?? null,
       };
     },
 

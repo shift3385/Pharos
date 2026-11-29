@@ -126,6 +126,13 @@ const schema = z
     // Attempts per client IP on /auth/login and /auth/register per window.
     LOGIN_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
     LOGIN_RATE_LIMIT_WINDOW: duration.prefault("1 minute"),
+    // The progressive wait after consecutive failed sign-ins, recovery codes
+    // and reset links, per account and per IP (NC-4, ADR-0045 amendment C).
+    // On by default; only the test suite turns it off outside its own tests.
+    AUTH_BACKOFF: z
+      .enum(["true", "false", "1", "0"])
+      .default("true")
+      .transform((v) => v === "true" || v === "1"),
     // Request body limits: everything except sync, and /sync/* (push batches:
     // the server accepts up to 500 deltas; the desktop client sends at most
     // 200 deltas / 512 KiB per push). Larger bodies get 413 payload_too_large.

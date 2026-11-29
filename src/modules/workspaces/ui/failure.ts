@@ -13,6 +13,8 @@ export function failureMessage(t: TFunction, e: unknown): string {
       return t("workspaces.errors.lastManager");
     case "personal_workspace":
       return t("workspaces.errors.personal");
+    case "workspace_not_empty":
+      return t("workspaces.errors.notEmpty");
     case "invitation_invalid":
       return t("workspaces.join.invalid");
     case "already_member":

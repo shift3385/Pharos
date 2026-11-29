@@ -1096,8 +1096,15 @@ pub fn describe_me(p: &Printer, me: &Value) -> (String, Option<String>) {
         },
         &[],
     );
+    // A personal token may have no expiry (`expiresAt: null`, ADR-0052
+    // amendment A): the line says so instead of a date.
+    let expires = t["expiresAt"].as_str();
     let line = p.t(
-        "out.token-of",
+        if expires.is_some() {
+            "out.token-of"
+        } else {
+            "out.token-of-no-expiry"
+        },
         &[
             kind,
             me["owner"]["name"].as_str().unwrap_or("").to_string(),
@@ -1111,16 +1118,10 @@ pub fn describe_me(p: &Printer, me: &Value) -> (String, Option<String>) {
                         .join(" ")
                 })
                 .unwrap_or_default(),
-            t["expiresAt"]
-                .as_str()
-                .unwrap_or("")
-                .get(..10)
-                .unwrap_or("")
-                .to_string(),
+            expires.unwrap_or("").get(..10).unwrap_or("").to_string(),
         ],
     );
-    let warn = t["expiresAt"]
-        .as_str()
+    let warn = expires
         .and_then(|e| days_left(e, today_days()))
         .filter(|d| *d < 7)
         .map(|d| p.t("out.token-expires-soon", &[d.max(0).to_string()]));

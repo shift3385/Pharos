@@ -41,20 +41,34 @@ export function ShareProjectDialog({
     if (!destination && first) setDestination(first);
   }, [destination, first]);
 
+  // «Enviando el proyecto al servidor…» while the move waits for a sync.
+  const [sending, setSending] = useState(false);
+
   async function share() {
     setBusy(true);
+    const target = allowed.find((w) => w.id === destination);
     try {
-      const target = allowed.find((w) => w.id === destination);
-      await workspacesApi.moveProject(destination, projectId);
+      try {
+        await workspacesApi.moveProject(destination, projectId);
+      } catch (e) {
+        // Created on this computer and not sent yet: the server cannot move
+        // it (FIX-34). Send it, then move it, without asking again (NC-13).
+        if (errorCode(e) !== "not_found" || !sync?.syncNow) throw e;
+        setSending(true);
+        const sent = await sync.syncNow();
+        setSending(false);
+        if (!sent) throw e;
+        await workspacesApi.moveProject(destination, projectId);
+      }
       toast(t("workspaces.share.done", { name: projectName, workspace: target?.name ?? "" }), "success");
       sync?.runSync();
       await reload();
       setCurrent(destination);
       onDone();
     } catch (e) {
+      setSending(false);
       if (errorCode(e) === "not_found") {
-        // Created on this computer and not sent yet: the server cannot move
-        // it. Send it now and say so (FIX-34).
+        // Still not there (offline, or the sync failed): say so.
         sync?.runSync();
         toast(t("workspaces.share.notSynced", { name: projectName }), "error");
       } else {
@@ -97,6 +111,11 @@ export function ShareProjectDialog({
             <li>{t("workspaces.share.who")}</li>
           </ul>
           <p className="ui-alert ui-alert--warning">{t("workspaces.share.online")}</p>
+          {sending && (
+            <p className="cd__msg" role="status" data-testid="share-sending">
+              {t("workspaces.share.sending", { name: projectName })}
+            </p>
+          )}
         </>
       )}
       <div className="cd__actions">

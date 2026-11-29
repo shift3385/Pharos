@@ -12,7 +12,7 @@ import { useSyncStatus } from "@modules/sync-offline";
 import { isTauri } from "@shared/platform";
 import { useToast } from "@shared/ui/Toast";
 import { useConfirm } from "@shared/ui/useConfirm";
-import { workspacesApi, type Invitation, type Member } from "../api/workspacesApi";
+import { projectWorkspaces, workspacesApi, type Invitation, type Member } from "../api/workspacesApi";
 import { openInvitations } from "../model/invitations";
 import { can, ROLE_ORDER, type WorkspaceRole } from "../model/roles";
 import { failureMessage } from "./failure";
@@ -106,6 +106,42 @@ export function WorkspaceMembersPage() {
       () => workspacesApi.removeMember(workspace!.id, m.userId),
       self ? undefined : t("workspaces.members.removed", { name: nameOf(m) }),
     );
+  }
+
+  /** «Eliminar workspace» (FIX-55): a Test Manager of a shared workspace,
+   *  after confirming. The server refuses one with projects; on the desktop a
+   *  project not synced yet counts too. The device's own copy goes at once
+   *  (it was the person's choice, so no «you lost it» card follows); the
+   *  other members lose it on their next sync. */
+  async function deleteWorkspace() {
+    const target = workspace!;
+    const ok = await confirm({
+      title: t("workspaces.delete.confirmTitle", { workspace: target.name }),
+      message: t("workspaces.delete.confirm"),
+      confirmLabel: t("workspaces.delete.confirmLabel"),
+      danger: true,
+    });
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const local = await projectWorkspaces();
+      if (Object.values(local).includes(target.id)) {
+        toast(t("workspaces.errors.notEmpty"), "error");
+        return;
+      }
+      await workspacesApi.remove(target.id);
+      if (isTauri()) {
+        await workspacesApi.dropCopy(target.id).catch(() => 0);
+        sync?.runSync();
+      }
+      toast(t("workspaces.delete.done", { workspace: target.name }), "success");
+      setParams(new URLSearchParams(), { replace: true });
+      await reload();
+    } catch (e) {
+      toast(failureMessage(t, e), "error");
+    } finally {
+      setBusy(false);
+    }
   }
 
   /** «Aprobación independiente» (PLN-08, ADR-0049): turning it off asks
@@ -350,6 +386,29 @@ export function WorkspaceMembersPage() {
           ))}
         </dl>
       </details>
+
+      {manager && (
+        <section className="ws-section" aria-labelledby="ws-delete" data-testid="workspace-delete-section">
+          <h2 id="ws-delete" className="ws-section__title">
+            {t("workspaces.delete.title")}
+          </h2>
+          <p className="ws-muted" id="ws-delete-hint">
+            {t("workspaces.delete.hint")}
+          </p>
+          <div>
+            <button
+              type="button"
+              className="ui-btn ui-btn--danger"
+              disabled={busy}
+              aria-describedby="ws-delete-hint"
+              onClick={() => void deleteWorkspace()}
+              data-testid="workspace-delete"
+            >
+              {t("workspaces.delete.action")}
+            </button>
+          </div>
+        </section>
+      )}
       </TabPanel>
       )}
 

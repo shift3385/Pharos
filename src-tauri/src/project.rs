@@ -70,6 +70,13 @@ pub struct ProjectInput {
     /// Authenticated user that owns the project (set on create; never changed
     /// by an update).
     owner_id: Option<String>,
+    /// Where a new project goes (NC-13): the workspace selected in the
+    /// sidebar. A shared one keeps it there, if the account's role allows
+    /// `project.manage`; none, the personal or the device's own leaves it in
+    /// the local workspace, which the next sync moves to the personal one, as
+    /// before. Ignored by an update: a project changes workspace only by
+    /// `move-project`.
+    workspace_id: Option<String>,
 }
 
 const DEFAULT_PREFIX: &str = "ATS_";
@@ -159,7 +166,11 @@ fn input_bands(input: &ProjectInput) -> Result<Option<RiskBands>, String> {
 pub(crate) fn insert_project(conn: &Connection, input: &ProjectInput) -> Result<String, String> {
     let bands = input_bands(input)?.unwrap_or(DEFAULT_RISK_BANDS);
     let id = Uuid::new_v4().to_string();
-    let workspace_id = ensure_workspace(conn)?;
+    let owner = input.owner_id.clone().unwrap_or_default();
+    let workspace_id = match input.workspace_id.as_deref().filter(|w| !w.is_empty()) {
+        Some(chosen) => crate::workspaces::workspace_for_new_project(conn, &owner, chosen)?,
+        None => ensure_workspace(conn)?,
+    };
     let prefix = input
         .case_id_prefix
         .clone()
@@ -187,7 +198,6 @@ pub(crate) fn insert_project(conn: &Connection, input: &ProjectInput) -> Result<
         ],
     )
     .map_err(|e| e.to_string())?;
-    let owner = input.owner_id.clone().unwrap_or_default();
     journal::record(
         conn,
         Change::new(
@@ -410,6 +420,7 @@ mod tests {
             risk_band_low: None,
             risk_band_medium: None,
             owner_id: Some(OWNER.to_string()),
+            workspace_id: None,
         }
     }
 

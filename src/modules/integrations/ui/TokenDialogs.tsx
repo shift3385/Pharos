@@ -15,7 +15,7 @@ import {
   EXPIRY_DAYS,
   expiryIn,
   type ApiScope,
-  type ExpiryDays,
+  type ExpiryChoice,
   type IssuedToken,
 } from "../api/tokensApi";
 import { tokenFailure } from "./failure";
@@ -46,7 +46,8 @@ export function NewTokenDialog({
   targets: TokenTarget[];
   /** Personal token: the label of «every workspace» (value ""). */
   allTargetsLabel?: string;
-  create: (input: { name: string; target: string | null; scopes: ApiScope[]; expiresAt: string }) => Promise<IssuedToken>;
+  /** `expiresAt` null: no expiry, offered for a personal token only. */
+  create: (input: { name: string; target: string | null; scopes: ApiScope[]; expiresAt: string | null }) => Promise<IssuedToken>;
   onCreated: (issued: IssuedToken) => void;
   onCancel: () => void;
 }) {
@@ -56,7 +57,9 @@ export function NewTokenDialog({
   const [name, setName] = useState("");
   const [target, setTarget] = useState(kind === "project" ? (targets[0]?.id ?? "") : "");
   const [scopes, setScopes] = useState<ApiScope[]>(CI_SCOPES);
-  const [days, setDays] = useState<ExpiryDays>(DEFAULT_EXPIRY_DAYS);
+  const [days, setDays] = useState<ExpiryChoice>(DEFAULT_EXPIRY_DAYS);
+  // NC-2: a personal token may have no expiry, like GitHub's, with a warning.
+  const offerNever = kind === "personal";
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
 
@@ -73,7 +76,7 @@ export function NewTokenDialog({
     if (!name.trim() || scopes.length === 0 || (kind === "project" && !target)) return;
     setBusy(true);
     try {
-      onCreated(await create({ name: name.trim(), target: target || null, scopes, expiresAt: expiryIn(days) }));
+      onCreated(await create({ name: name.trim(), target: target || null, scopes, expiresAt: days === "never" ? null : expiryIn(days) }));
     } catch (e) {
       toast(tokenFailure(t, e), "error");
       setBusy(false);
@@ -129,17 +132,29 @@ export function NewTokenDialog({
           </p>
         )}
       </fieldset>
-      <FormField label={t("integrations.tokens.expires")} hint={t("integrations.tokens.expiresHint")}>
+      <FormField
+        label={t("integrations.tokens.expires")}
+        hint={t(offerNever ? "integrations.tokens.expiresHintPersonal" : "integrations.tokens.expiresHint")}
+      >
         {(p) => (
           <Select<string>
             id={p.id}
             aria-describedby={p["aria-describedby"]}
             value={String(days)}
-            onChange={(v) => setDays(Number(v) as ExpiryDays)}
-            options={EXPIRY_DAYS.map((d) => ({ value: String(d), label: t("integrations.tokens.inDays", { count: d, date: date(d) }) }))}
+            onChange={(v) => setDays(v === "never" ? "never" : (Number(v) as ExpiryChoice))}
+            options={[
+              ...EXPIRY_DAYS.map((d) => ({ value: String(d), label: t("integrations.tokens.inDays", { count: d, date: date(d) }) })),
+              ...(offerNever ? [{ value: "never", label: t("integrations.tokens.noExpiry") }] : []),
+            ]}
+            data-testid="token-expiry"
           />
         )}
       </FormField>
+      {days === "never" && (
+        <Alert kind="warning">
+          <span data-testid="token-no-expiry-warning">{t("integrations.tokens.noExpiryWarning")}</span>
+        </Alert>
+      )}
       <Alert kind="info">
         {kind === "project"
           ? t("integrations.tokens.actsAsYouProject", { workspace: workspaceName ?? "" })

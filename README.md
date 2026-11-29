@@ -95,15 +95,17 @@ Run from the repository root:
      **5432**). Use the password you chose for the `postgres` user.
    - **Docker:** keep the defaults (`postgres` / `postgres` on 5433).
 
-3. **Create the databases.**
-   - **Native PostgreSQL:** create `pharos_db` and `pharos_test_db`, e.g. with
-     `psql -U postgres -c "create database pharos_db"` (and the same for
-     `pharos_test_db`), or from pgAdmin.
-   - **Docker:** `docker compose up -d db` creates `pharos_db`; create
-     `pharos_test_db` only if you run the backend tests.
-
-   Tables are created by the API itself: it applies its migrations on start
-   (or run `cd server && npm run migrate`).
+3. **The databases.** The API creates `pharos_db` itself the first time it
+   starts (or with `cd server && npm run migrate`), when the account in
+   `DATABASE_URL` may create databases (`postgres` can), and then its tables
+   by applying its migrations. Deleting `pharos_db` and starting the API again
+   gives an empty server. When it cannot create it, the API stops with the
+   `psql` command and the pgAdmin steps to create it by hand.
+   - **Native PostgreSQL:** to create it yourself instead, use
+     `psql -U postgres -c "create database pharos_db"` or pgAdmin.
+   - **Docker:** `docker compose up -d db` creates `pharos_db`.
+   - **Backend tests:** create `pharos_test_db` the same way, only if you run
+     them.
 
 ## Running (every day)
 
@@ -303,7 +305,7 @@ Both themes meet AA contrast. The audit and its open points are in
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `dev.bat`: "no running PostgreSQL service found"         | Start the service in `services.msc`, or install Docker Desktop                                         |
 | "Could not reach the server" on sign-in                  | The API window is closed or crashed; check that window, then `.env` (`DATABASE_URL` port and password) |
-| API fails with a database connection error               | Wrong port/password in `.env`, or the database does not exist (step 3)                                 |
+| API fails with a database connection error               | Wrong port/password in `.env`; if it says the database does not exist, follow the steps it prints (step 3) |
 | `cargo` not found / `npm run tauri dev` fails at once    | Open a new terminal after installing Rust; check the Visual Studio C++ workload                        |
 | Port 3000 or 1420 already in use                         | 3000: `npm start` / `npm run dev` stop an earlier Pharos API themselves (any checkout or worktree) and refuse to touch another program, naming it; `node scripts/api-port.mjs owner` shows who holds the port. 1420: close the old Vite window |
 | Console shows `localhost:11434 … ERR_CONNECTION_REFUSED` | Ollama is not installed or not running; harmless — AI assist is simply disabled                        |
@@ -312,7 +314,7 @@ Both themes meet AA contrast. The audit and its open points are in
 | "Windows protected your PC" when installing              | The beta installer is not code-signed: More info → Run anyway                                          |
 | Installed app: "Could not reach the server"              | The installed app only talks to `localhost:3000`: start PostgreSQL and `cd server && npm start`        |
 | "Actualiza la app para sincronizar" (or `push 426`)      | The app version is not accepted by the server (Sync, above); install the version that matches it       |
-| "Demasiados intentos…" on sign-in                        | 10 attempts per minute per IP (`LOGIN_RATE_LIMIT_MAX`); wait a minute                                   |
+| "Demasiados intentos…" on sign-in                        | 10 attempts per minute per IP (`LOGIN_RATE_LIMIT_MAX`), or a wait after 3+ wrong passwords; the message says how long |
 
 ### Local data backups
 
@@ -453,6 +455,7 @@ Frontend (repository root):
 | `npm run e2e`                  | Desktop smoke of the real binary (see below)                                                                      |
 | `npm run e2e:driver`           | Download the msedgedriver that matches WebView2                                                                   |
 | `npm run manual`               | Guided tours on an isolated API/DB + the user manual (`e2e/README.md` → Tours)                                    |
+| `npm run manual:impact -- 20`  | The manual chapters a change to chapter 20 reaches, and the `--spec` that runs their tours (`docs/manual/PENDIENTES.md`) |
 | `npm run check:manual`         | Every screen, tab, dialog and action has a tour step or a reason (MAN-01)                                         |
 | `npm run coverage`             | Frontend coverage report into `coverage/`                                                                         |
 | `npm run coverage:rust`        | Rust coverage report into `coverage/rust/`                                                                        |
@@ -542,6 +545,7 @@ Optional limits (defaults in brackets):
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `LOGIN_RATE_LIMIT_MAX`    | Attempts per client IP on `/auth/login`, `/auth/register` and the account recovery routes (`/auth/password`, `/auth/recover`, `/auth/reset/*`) [10] |
 | `LOGIN_RATE_LIMIT_WINDOW` | Window for that limit: milliseconds or `30 seconds`, `1 minute`, `2 hours`… [`1 minute`]; above the limit the API answers 429 |
+| `AUTH_BACKOFF`            | Progressive wait after consecutive failed sign-ins, recovery codes and reset links, per account and per IP: 30 s after 3, 1 min after 6, 3 after 9, 5 after 12, 15 min from 15 on [`true`] |
 | `BODY_LIMIT_BYTES`        | Largest request body [1 MiB]; above it the API answers 413                                                                    |
 | `SYNC_BODY_LIMIT_BYTES`   | Largest body on `/sync/*` (push batches) [8 MiB]                                                                              |
 | `SYNC_TOMBSTONE_DAYS`     | Days the server keeps the content of a deleted record before clearing it (the tombstone stays) [30]; `0` = never clear        |

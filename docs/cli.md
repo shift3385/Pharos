@@ -44,7 +44,7 @@ Con un directorio de target compartido, `CARGO_TARGET_DIR` decide dónde queda `
 |---|---|
 | `pharos upload <fichero o patrón>… [opciones]` | Sube uno o más informes al mismo run. Los patrones (`reports/*.json`) los expande el CLI, porque PowerShell no lo hace. |
 | `pharos projects` | Lista tus proyectos con su prefijo, que es lo que pide `--project`. |
-| `pharos doctor` | Comprueba la versión, la configuración y el modo. En local, también la sesión y la base de datos; en remoto, el servidor y el token (dueño, permisos y caducidad). Sale con 0 si solo hay avisos. |
+| `pharos doctor` | Comprueba la versión, la configuración y el modo. En local, también la sesión y la base de datos; en remoto, el servidor y el token (dueño, permisos y caducidad, o «sin caducidad»). Sale con 0 si solo hay avisos. |
 | `pharos login [--server URL] [--token-stdin]` | Pide el token (no se ve al escribirlo) o lo lee de la entrada estándar. Lo comprueba con el servidor, lo guarda en el Administrador de credenciales de Windows y deja ese servidor como el de por defecto. |
 | `pharos logout [--server URL]` | Borra ese token del almacén de credenciales. |
 | `pharos watch [opciones] --report <patrón>… -- <comando> [argumentos…]` | Ejecuta las pruebas y sube los informes que escribieron o cambiaron (§ «`watch`»). Sale con el código de las pruebas. |
