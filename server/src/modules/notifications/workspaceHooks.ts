@@ -20,6 +20,15 @@ export interface InvitationCreated {
   role: string;
   /** Where the invitation is accepted in the app («/…»). */
   path?: string;
+  /** NC-12: the invitee accepts or declines it from the notification. */
+  respond?: boolean;
+}
+
+/** NC-12: how an invitation tied to a person ended. */
+export interface InvitationSettled {
+  invitationId: string;
+  inviteeUserId: string;
+  status: "accepted" | "declined" | "closed";
 }
 
 export interface MemberJoined {
@@ -58,11 +67,25 @@ export function notificationWorkspaceHooks(membership: Membership) {
           recipientIds: [e.inviteeUserId],
           workspaceId: e.workspaceId,
           subject: { entity: "workspace_invitation", id: e.invitationId, title: e.workspaceName },
-          data: { role: e.role, ...(e.path ? { path: e.path } : {}) },
+          data: { role: e.role, ...(e.path ? { path: e.path } : {}), ...(e.respond ? { respond: true } : {}) },
           dedupeKey: `${e.invitationId}:invitation.received`,
           trusted: true,
         },
         membership,
+      );
+    },
+
+    /** The invitee's notification says how it ended (`data.status`), on
+     *  every device: `seq` moves, as for a read mark. Accepting or declining
+     *  it also marks it read. */
+    async invitationSettled(db: Db, e: InvitationSettled): Promise<void> {
+      await db.query(
+        `UPDATE notifications
+            SET data = data || jsonb_build_object('status', $3::text),
+                read_at = CASE WHEN $3 IN ('accepted', 'declined') THEN coalesce(read_at, now()) ELSE read_at END,
+                seq = nextval('notifications_seq')
+          WHERE recipient_id = $1 AND kind = 'invitation.received' AND dedupe_key = $2`,
+        [e.inviteeUserId, `${e.invitationId}:invitation.received`, e.status],
       );
     },
 

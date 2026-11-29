@@ -8737,7 +8737,7 @@
       "n": 5,
       "id": "invitar",
       "title": "Invitar a un compañero",
-      "caption": "«Invitar» crea una invitación de un solo uso: eliges el rol con el que entrará la persona (debajo, qué puede hacer con él), una nota para acordarte de para quién es, que no se envía, y cuándo caduca (1, 7 o 30 días). Liomar invita a Jorge como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
+      "caption": "«Invitar» invita a una o varias personas con el mismo rol (debajo, qué puede hacer con él) y cuándo caduca la invitación (1, 7 o 30 días). En «Nombre o correo», a partir de tres letras, Pharos sugiere las cuentas de este servidor que aún no son miembros; para quien no tiene cuenta, escribe su correo o su nombre y pulsa Intro. Liomar escribe «Jorge», lo elige en la lista y lo invita como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
       "covers": [
         "dialogs:src/modules/workspaces/ui/InviteDialog.tsx"
       ],
@@ -8752,8 +8752,8 @@
       "chapter": "equipo",
       "n": 6,
       "id": "invitacion-creada",
-      "title": "El código, una sola vez",
-      "caption": "«Crear invitación» muestra el código y, debajo, la dirección del servidor del equipo: la misma con la que Liomar se conecta, a la que Jorge debe poder llegar desde su ordenador. Pharos no envía correos: «Copiar texto de invitación» copia un mensaje con el workspace, el servidor y el código, para que se lo mandes por el canal que uséis. El código solo se ve ahora; si se pierde, revoca la invitación y crea otra. En este manual, el código y la dirección van difuminados.",
+      "title": "La invitación, en Pharos",
+      "caption": "«Invitar a 1 persona» crea la invitación. Como Jorge tiene cuenta en este servidor, la suya va a su nombre y no lleva código: le llega un aviso en Pharos con «Aceptar» y «Rechazar», y solo él puede responderlo. A quien no tiene cuenta le toca su propio código de un solo uso, con la dirección del servidor y un «Copiar» que copia el texto con el workspace, el servidor y el código, para mandárselo por el canal que uséis. Pharos no envía correos, y los códigos solo se ven ahora.",
       "covers": [
         "dialogs:src/modules/workspaces/ui/InviteDialog.tsx"
       ],
@@ -8788,7 +8788,7 @@
       "n": 7,
       "id": "unirse",
       "title": "Unirse con un código",
-      "caption": "Así se une quien recibe la invitación: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge ya lo ha hecho desde la web; aquí se ve la página, vacía, en el Pharos de Liomar.",
+      "caption": "Así se une quien recibió un código, porque no tenía cuenta en el servidor: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge no lo necesita (aceptó desde su aviso); aquí se ve la página, vacía, en el Pharos de Liomar.",
       "covers": [
         "route:/workspaces/join"
       ],
@@ -8804,7 +8804,7 @@
       "n": 8,
       "id": "miembros",
       "title": "Jorge, en el equipo",
-      "caption": "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar o han caducado: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
+      "caption": "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar, las rechazadas y las caducadas: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
       "covers": [],
       "image": "equipo/08-miembros.png",
       "viewport": {

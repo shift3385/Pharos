@@ -431,7 +431,7 @@ describe("hooks for notifications (track R)", () => {
     const base = { workspaceId: ws.id, workspaceName: "Equipo QA" };
     expect(seen).toEqual([
       ["invitationCreated", { ...base, invitationId: anonymous.id, actorId: ana.userId, inviteeUserId: null, role: "viewer", path: WORKSPACE_PATHS.invitation }, true],
-      ["invitationCreated", { ...base, invitationId: named.id, actorId: ana.userId, inviteeUserId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.invitation }, true],
+      ["invitationCreated", { ...base, invitationId: named.id, actorId: ana.userId, inviteeUserId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.invitation, respond: true }, true],
       ["memberJoined", { ...base, userId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.members }, true],
       ["memberRemoved", { ...base, userId: luis.userId, actorId: ana.userId }, true],
     ]);

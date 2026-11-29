@@ -255,3 +255,22 @@
 .topbar__icon-btn--bell {
   position: relative;
 }
+
+/* NC-12: «Rechazar» / «Aceptar» on an invitation, then how it ended. */
+.np-row__answers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.np-row__answer {
+  font-size: var(--fs-metadata);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+}
+
+.np-row__answer--accepted {
+  color: var(--color-success-text);
+}

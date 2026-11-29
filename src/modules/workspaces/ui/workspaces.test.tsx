@@ -171,7 +171,7 @@ describe("members and roles", () => {
 
     await userEvent.click(screen.getByTestId("members-invite"));
     const dialog = await screen.findByRole("dialog", { name: "Invitar a Equipo QA" });
-    await userEvent.type(within(dialog).getByLabelText("Para quién (nota opcional, no se envía)"), "jorge@pharos.dev");
+    await userEvent.type(within(dialog).getByLabelText("Nombre o correo"), "jorge@pharos.dev");
     await userEvent.click(within(dialog).getByTestId("invite-create"));
     expect(await screen.findByText("PHX-ABCD-EFGH-JKMN")).toBeInTheDocument();
     const sent = requests.find((r) => r.method === "POST" && r.path === "/workspaces/ws-t/invitations");

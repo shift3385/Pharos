@@ -35,10 +35,30 @@ export interface Invitation {
   id: string;
   role: WorkspaceRole;
   note: string | null;
+  /** NC-12: the account of the server it is tied to (it accepts in Pharos,
+   *  without a code). An older server leaves it out. */
+  invitee?: Invitee | null;
   createdAt: string;
   expiresAt: string;
-  status: "pending" | "accepted" | "revoked" | "expired";
+  status: "pending" | "accepted" | "declined" | "revoked" | "expired";
 }
+
+/** An account of the server, as «Nombre o correo» suggests it (NC-11). */
+export interface Invitee {
+  userId: string;
+  name: string;
+  email: string;
+}
+
+/** One person of «Invitar» (NC-12): an account picked from the
+ *  suggestions, or what was typed (a name or an e-mail). */
+export type InviteePerson = { userId: string } | { text: string };
+
+/** What «Invitar» made for each person. */
+export type BatchItem =
+  | (Invitation & { outcome: "invited" })
+  | (Invitation & { outcome: "code"; code: string })
+  | { outcome: "already_member"; invitee: Invitee };
 
 export type ExpiryDays = 1 | 7 | 30;
 
@@ -90,6 +110,15 @@ export const workspacesApi = {
     (await serverApi.get<{ invitations: Invitation[] }>(`/workspaces/${id}/invitations`)).invitations,
   invite: (id: string, input: { role: WorkspaceRole; note?: string; expiresInDays: ExpiryDays }) =>
     serverApi.post<Invitation & { code: string }>(`/workspaces/${id}/invitations`, input),
+  /** «Nombre o correo» (NC-11): a few accounts of the server to invite. */
+  searchInvitees: async (id: string, q: string): Promise<Invitee[]> =>
+    (await serverApi.get<{ people: Invitee[] }>(`/workspaces/${id}/invitees?q=${encodeURIComponent(q)}`)).people,
+  /** Several people at once with one role (NC-12). */
+  inviteMany: async (id: string, input: { role: WorkspaceRole; expiresInDays: ExpiryDays; people: InviteePerson[] }) =>
+    (await serverApi.post<{ invitations: BatchItem[] }>(`/workspaces/${id}/invitations/batch`, input)).invitations,
+  /** The invitee, from the notification (NC-12): no code. */
+  acceptInvitation: (invitationId: string) => serverApi.post<Workspace>(`/invitations/${invitationId}/accept`, {}),
+  declineInvitation: (invitationId: string) => serverApi.post<void>(`/invitations/${invitationId}/decline`, {}),
   revokeInvitation: (id: string, invitationId: string) =>
     serverApi.remove(`/workspaces/${id}/invitations/${invitationId}`, invitationId),
   preview: (code: string) =>

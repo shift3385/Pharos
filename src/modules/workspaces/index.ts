@@ -15,3 +15,5 @@ export { can, type Capability, type WorkspaceRole } from "./model/roles";
 export { projectWorkspaces, type Workspace } from "./api/workspacesApi";
 // Who may approve (CAS-02, PLN-08): the shell installs it in test-cases.
 export { approvalVerdict, workspaceApprover } from "./model/approval";
+// NC-12: «Aceptar» / «Rechazar» on an invitation's notification (no code).
+export { answerInvitation } from "./model/answerInvitation";

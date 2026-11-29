@@ -5442,6 +5442,18 @@
       "profile": "Open my profile",
       "integrations": "See integrations",
       "openPlan": "Open plan"
+    },
+    "invitation": {
+      "accept": "Accept",
+      "decline": "Decline",
+      "acceptFor": "Accept the invitation to {{title}}",
+      "declineFor": "Decline the invitation to {{title}}",
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "closed": "No longer available",
+      "declinedToast": "You declined the invitation to “{{title}}”",
+      "gone": "This invitation is no longer available: it was used, revoked or expired. Ask whoever invited you for another.",
+      "failed": "Could not answer the invitation. Try again."
     }
   },
   "workspaces": {
@@ -5500,6 +5512,7 @@
       "statuses": {
         "pending": "Pending",
         "accepted": "Accepted",
+        "declined": "Declined",
         "revoked": "Revoked",
         "expired": "Expired"
       },
@@ -5522,7 +5535,7 @@
     "invite": {
       "title": "Invite to {{name}}",
       "role": "Role",
-      "note": "Who it is for (optional note, not sent)",
+      "note": "Name or e-mail",
       "expires": "Expires in",
       "days": {
         "1": "1 day",
@@ -5530,14 +5543,28 @@
         "30": "30 days"
       },
       "submit": "Create invitation",
-      "createdTitle": "Invitation created",
-      "createdHint": "Send this text through the channel you use. It works once and expires on {{date}}.",
       "codeLabel": "Invitation code",
       "server": "Server: {{url}}",
-      "copy": "Copy invitation text",
+      "copy": "Copy",
       "copied": "Invitation text copied",
       "text": "I invite you to “{{name}}” in Pharos.\nServer: {{url}}\nCode: {{code}}",
-      "once": "The code is only shown now. If it is lost, revoke it and create another."
+      "once": "The code is only shown now. If it is lost, revoke it and create another.",
+      "noteHint": "Pick someone with an account on this server, or type an e-mail or a name and press Enter. Everyone joins with the same role.",
+      "people": "People to invite",
+      "removePerson": "Remove {{name}}",
+      "suggestions": "People with an account on this server",
+      "submitPeople_one": "Invite {{count}} person",
+      "submitPeople_other": "Invite {{count}} people",
+      "createdTitle_one": "Invitation created",
+      "createdTitle_other": "Invitations created",
+      "createdHint_one": "Send the text through the channel you use. The code works once and expires on {{date}}.",
+      "createdHint_other": "Send each person their text through the channel you use. Each code works once and expires on {{date}}.",
+      "directHint": "They get a notice in Pharos to accept or decline. They need no code.",
+      "inPharos": "In Pharos",
+      "toldInPharos": "Gets a notice in Pharos to accept or decline. Needs no code.",
+      "alreadyMember": "Already a member",
+      "anyone": "Anyone with the code",
+      "copyFor": "Copy the invitation text for {{name}}"
     },
     "join": {
       "title": "Join a workspace",

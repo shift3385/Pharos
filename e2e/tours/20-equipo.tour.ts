@@ -1,13 +1,14 @@
 // Chapter 20 — Trabajo en equipo (decision D-1, MAN-03, NC-052 amended).
 // Liomar creates the shared workspace «Equipo QA», shares «Pharos» into it,
-// invites his QA teammate Jorge L. Meneses Yero with a one-time code, turns on
+// invites his QA teammate Jorge L. Meneses Yero by name (Jorge accepts from
+// his notice, NC-12; the code is for people without an account), turns on
 // «Aprobación independiente», sends a case to Jorge's review (Jorge asks for
 // changes, then approves), gets the plan approved by a Test Manager who is not
 // its author, assigns Jorge a defect, and reads what reached him: the
 // notifications and the audit.
 //
 // Every screen is Liomar's. Jorge acts from his own computer through the tour
-// API (people.ts: jorgeAcceptsInvitation, jorgeRequestsChangesOnCase,
+// API (people.ts: jorgeAcceptsFromNotice, jorgeRequestsChangesOnCase,
 // jorgeApprovesCase, jorgeApprovesPlan); he never signs in to this app, and
 // the captions say he did it «desde la web» (the audit shows Origen «Web»).
 //
@@ -35,7 +36,7 @@ import {
   waitForText,
   waitForToast,
 } from "./helpers";
-import { jorgeAcceptsInvitation, jorgeApprovesCase, jorgeApprovesPlan, jorgeRequestsChangesOnCase, jorgeRequestsChangesOnPlan } from "./people";
+import { jorgeAcceptsFromNotice, jorgeApprovesCase, jorgeApprovesPlan, jorgeRequestsChangesOnCase, jorgeRequestsChangesOnPlan } from "./people";
 import { chapter, step } from "./tour";
 import { syncNow } from "../support";
 
@@ -164,44 +165,46 @@ chapter("equipo", () => {
   step("invitar", {
     title: "Invitar a un compañero",
     caption:
-      "«Invitar» crea una invitación de un solo uso: eliges el rol con el que entrará la persona (debajo, qué puede hacer con él), una nota para acordarte de para quién es, que no se envía, y cuándo caduca (1, 7 o 30 días). Liomar invita a Jorge como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
+      "«Invitar» invita a una o varias personas con el mismo rol (debajo, qué puede hacer con él) y cuándo caduca la invitación (1, 7 o 30 días). En «Nombre o correo», a partir de tres letras, Pharos sugiere las cuentas de este servidor que aún no son miembros; para quien no tiene cuenta, escribe su correo o su nombre y pulsa Intro. Liomar escribe «Jorge», lo elige en la lista y lo invita como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
     covers: ["dialogs:src/modules/workspaces/ui/InviteDialog.tsx"],
     shot: { element: D },
     run: async () => {
       await byTestId("members-invite").click();
       await expect($(D)).toBeDisplayed();
       await chooseOption(byTestId("invite-role"), { text: W.roles[TEAM.jorgeRole] });
-      await $(`${D} input`).setValue(TEAM.inviteNote);
+      // «Nombre o correo»: Jorge has an account on this server, so he is
+      // suggested; he becomes a chip.
+      await byTestId("invite-people").setValue(TEAM.inviteSearch);
+      const suggestion = $(`//li[@data-testid="invite-suggestion"][contains(., "${TEAMMATE.email}")]`);
+      await suggestion.waitForDisplayed({ timeout: 15_000, timeoutMsg: "Jorge was never suggested" });
+      await suggestion.click();
+      await expect(byTestId("invite-chip")).toHaveText(expect.stringContaining(TEAMMATE.email));
     },
   });
 
-  let code = "";
   step("invitacion-creada", {
-    title: "El código, una sola vez",
+    title: "La invitación, en Pharos",
     caption:
-      "«Crear invitación» muestra el código y, debajo, la dirección del servidor del equipo: la misma con la que Liomar se conecta, a la que Jorge debe poder llegar desde su ordenador. Pharos no envía correos: «Copiar texto de invitación» copia un mensaje con el workspace, el servidor y el código, para que se lo mandes por el canal que uséis. El código solo se ve ahora; si se pierde, revoca la invitación y crea otra. En este manual, el código y la dirección van difuminados.",
+      "«Invitar a 1 persona» crea la invitación. Como Jorge tiene cuenta en este servidor, la suya va a su nombre y no lleva código: le llega un aviso en Pharos con «Aceptar» y «Rechazar», y solo él puede responderlo. A quien no tiene cuenta le toca su propio código de un solo uso, con la dirección del servidor y un «Copiar» que copia el texto con el workspace, el servidor y el código, para mandárselo por el canal que uséis. Pharos no envía correos, y los códigos solo se ven ahora.",
     covers: ["dialogs:src/modules/workspaces/ui/InviteDialog.tsx"],
     shot: { element: D },
-    focus: '[data-testid="invite-code"]',
-    mask: [".ws-code", ".ws-code + p.tp__muted"],
+    focus: '[data-testid="invite-results"]',
     run: async () => {
       await byTestId("invite-create").click();
-      await $(".ws-code").waitForDisplayed({ timeout: 15_000 });
-      code = (await $(".ws-code").getText()).trim();
-      expect(code.length).toBeGreaterThan(4);
+      await $('[data-testid="invite-result"][data-outcome="invited"]').waitForDisplayed({ timeout: 15_000 });
     },
     after: async () => {
       await clickButton(es.common.close, D);
       await $(D).waitForExist({ reverse: true });
-      // Jorge, on his own computer: «Unirse con un código…», «Comprobar», «Unirme».
-      await jorgeAcceptsInvitation(code);
+      // Jorge, on his own computer: «Aceptar» on his notice.
+      await jorgeAcceptsFromNotice();
     },
   });
 
   step("unirse", {
     title: "Unirse con un código",
     caption:
-      "Así se une quien recibe la invitación: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge ya lo ha hecho desde la web; aquí se ve la página, vacía, en el Pharos de Liomar.",
+      "Así se une quien recibió un código, porque no tenía cuenta en el servidor: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge no lo necesita (aceptó desde su aviso); aquí se ve la página, vacía, en el Pharos de Liomar.",
     covers: ["route:/workspaces/join"],
     run: async () => {
       await byTestId("workspace-switcher").click();
@@ -213,7 +216,7 @@ chapter("equipo", () => {
   step("miembros", {
     title: "Jorge, en el equipo",
     caption:
-      "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar o han caducado: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
+      "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar, las rechazadas y las caducadas: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
     focus: [".ws-table-wrap", INVITATIONS],
     run: async () => {
       await openMembers();

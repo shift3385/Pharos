@@ -171,6 +171,9 @@ pub(crate) fn apply_pull(
                     workspace_id, project_id, subject, data, created_at, read_at)
              VALUES (?1, ?2, 'server', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
              ON CONFLICT(id) DO UPDATE SET
+                -- The server may say more later (NC-12: how an invitation
+                -- ended, `data.status`); it moves the row's seq to tell us.
+                data = excluded.data,
                 read_at = CASE WHEN notifications.read_pending = 1
                                THEN notifications.read_at ELSE excluded.read_at END,
                 read_pending = CASE WHEN excluded.read_at IS NOT NULL THEN 0
@@ -462,6 +465,22 @@ mod tests {
         assert_eq!(cursor(&c, A).unwrap(), 7);
         // Another account sees nothing.
         assert!(list(&c, "user-b").unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_later_pull_brings_what_the_server_added_to_it() {
+        // NC-12: an invitation answered on another device says so here.
+        let c = conn();
+        let mut n = server("n1", None);
+        n.kind = "invitation.received".into();
+        n.data = json!({ "role": "viewer", "respond": true });
+        apply_pull(&c, A, &[n.clone()], 1, None).unwrap();
+        n.data = json!({ "role": "viewer", "respond": true, "status": "accepted" });
+        n.read_at = Some("2099-01-02T00:00:00.000Z".into());
+        apply_pull(&c, A, &[n], 2, None).unwrap();
+        let l = list(&c, A).unwrap();
+        assert_eq!(l[0].data["status"], "accepted");
+        assert!(l[0].read_at.is_some());
     }
 
     #[test]

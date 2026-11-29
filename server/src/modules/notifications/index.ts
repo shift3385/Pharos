@@ -16,6 +16,7 @@ export {
   notificationWorkspaceHooks,
   JOIN_WATCHERS,
   type InvitationCreated,
+  type InvitationSettled,
   type MemberJoined,
   type MemberRemoved,
   type NotificationWorkspaceHooks,

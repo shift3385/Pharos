@@ -24,6 +24,11 @@ const ctx: NotificationsValue = {
 };
 
 vi.mock("../state/notificationsContext", () => ({ useNotifications: () => ctx }));
+// NC-12: answering an invitation goes to the workspaces module.
+const answerInvitation = vi.fn();
+const sync = { runSync: vi.fn() };
+vi.mock("@modules/workspaces", () => ({ answerInvitation: (...a: unknown[]) => answerInvitation(...a) }));
+vi.mock("@modules/sync-offline", () => ({ useSyncStatus: () => sync }));
 
 const today = new Date();
 const yesterday = new Date(today.getTime() - 86_400_000);
@@ -151,5 +156,77 @@ describe("NotificationsPanel", () => {
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "NotificationsPanel.css"), "utf8");
     expect(css).toMatch(/\.topbar__panel\.topbar__panel--notifications \{\s*width: 400px;/);
     expect(css).toMatch(/\.np-row__key \{\s*white-space: nowrap;/);
+  });
+});
+
+describe("an invitation answered from its row (NC-12)", () => {
+  const invitation = (patch: Partial<AppNotification> = {}) =>
+    item("n1", today, {
+      kind: "invitation.received",
+      projectId: null,
+      workspaceId: "ws-t",
+      subject: { entity: "workspace_invitation", id: "inv-1", title: "Equipo QA" },
+      data: { role: "test_analyst", respond: true },
+      ...patch,
+    });
+
+  it("«Aceptar» joins without a code, syncs, marks it read and says «Aceptada»", async () => {
+    const user = userEvent.setup();
+    answerInvitation.mockResolvedValue({ id: "ws-t", name: "Equipo QA" });
+    const onDone = show([invitation()]);
+    const row = screen.getByTestId("notification-row");
+    expect(within(row).queryByRole("button", { name: "Ver invitación" })).toBeNull();
+    await user.click(within(row).getByRole("button", { name: "Aceptar la invitación a Equipo QA" }));
+    expect(answerInvitation).toHaveBeenCalledWith("inv-1", "accept");
+    expect(sync.runSync).toHaveBeenCalled();
+    expect(ctx.markRead).toHaveBeenCalledWith(["n1"]);
+    expect(ctx.refresh).toHaveBeenCalled();
+    expect(await within(row).findByTestId("invitation-answer")).toHaveTextContent("Aceptada");
+    expect(within(row).queryByTestId("invitation-accept")).toBeNull();
+    // It stays in the panel: nothing to navigate to.
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("«Rechazar» declines it", async () => {
+    const user = userEvent.setup();
+    answerInvitation.mockResolvedValue(null);
+    show([invitation()]);
+    await user.click(screen.getByTestId("invitation-decline"));
+    expect(answerInvitation).toHaveBeenCalledWith("inv-1", "decline");
+    expect(sync.runSync).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("invitation-answer")).toHaveTextContent("Rechazada");
+  });
+
+  it("one already used, revoked or expired says it is no longer available", async () => {
+    const user = userEvent.setup();
+    answerInvitation.mockRejectedValue(Object.assign(new Error("gone"), { status: 410, code: "invitation_invalid" }));
+    show([invitation()]);
+    await user.click(screen.getByTestId("invitation-accept"));
+    expect(await screen.findByTestId("invitation-answer")).toHaveTextContent("Ya no está disponible");
+  });
+
+  it("shows how it ended, as the server tells every device", () => {
+    show([
+      invitation({ id: "a", data: { respond: true, status: "accepted" } }),
+      invitation({ id: "b", data: { respond: true, status: "declined" } }),
+      invitation({ id: "c", data: { respond: true, status: "closed" } }),
+    ]);
+    expect(screen.getAllByTestId("invitation-answer").map((e) => e.textContent)).toEqual([
+      "Aceptada",
+      "Rechazada",
+      "Ya no está disponible",
+    ]);
+    expect(screen.queryByTestId("invitation-accept")).toBeNull();
+  });
+
+  it("from an older server (no «respond») it keeps «Ver invitación»", async () => {
+    show([invitation({ data: { role: "viewer", path: "/workspaces/join" } })]);
+    expect(screen.getByRole("button", { name: "Ver invitación" })).toBeInTheDocument();
+    expect(screen.queryByTestId("invitation-accept")).toBeNull();
+  });
+
+  it("passes axe with the two buttons", async () => {
+    show([invitation()]);
+    await expectNoAxeViolations(document.body);
   });
 });

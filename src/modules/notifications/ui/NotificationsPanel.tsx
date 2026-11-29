@@ -20,7 +20,10 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { useSyncStatus } from "@modules/sync-offline";
+import { answerInvitation } from "@modules/workspaces";
 import { SegmentedControl } from "@shared/ui/SegmentedControl";
+import { useToast } from "@shared/ui/Toast";
 import { groupByDay, isPrimary, targetOf, type Target } from "../model/group";
 import type { AppNotification } from "../model/types";
 import { useNotifications } from "../state/notificationsContext";
@@ -89,7 +92,8 @@ export function NotificationsPanel({ onDone, showTitle = true }: { onDone: () =>
         ? t("notifications.yesterday")
         : day.toLocaleDateString(lng, { weekday: "long", day: "numeric", month: "short" });
 
-  const targetFor = (n: AppNotification) => targetOf(n);
+  // An invitation answered in the row (NC-12) has nowhere else to go.
+  const targetFor = (n: AppNotification) => (answerable(n) ? null : targetOf(n));
 
   const open = (n: AppNotification) => {
     if (!n.readAt) ctx?.markRead([n.id]);
@@ -216,7 +220,9 @@ function Row({
       </button>
       <span className="np-row__side">
         {unread && <span className="np-row__dot" aria-hidden="true" />}
-        {target && (
+        {answerable(n) ? (
+          <InvitationAnswer n={n} />
+        ) : target && (
           <button
             type="button"
             className={isPrimary(n.kind) ? "np-row__action np-row__action--primary" : "np-row__action"}
@@ -227,5 +233,91 @@ function Row({
         )}
       </span>
     </li>
+  );
+}
+
+/** An invitation tied to the person (NC-12): answered right here, without a
+ *  code. A server before it leaves `respond` out, and the row keeps «Ver
+ *  invitación». */
+const answerable = (n: AppNotification) => n.kind === "invitation.received" && n.data?.respond === true;
+
+type Settled = "accepted" | "declined" | "closed";
+const settledOf = (n: AppNotification): Settled | null => {
+  const s = n.data?.status;
+  return s === "accepted" || s === "declined" || s === "closed" ? s : null;
+};
+
+/** «Rechazar» and «Aceptar» while the invitation is open; then how it ended
+ *  («Aceptada», «Rechazada», «Ya no está disponible»), which the server also
+ *  tells the person's other devices. */
+function InvitationAnswer({ n }: { n: AppNotification }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const sync = useSyncStatus();
+  const ctx = useNotifications();
+  const [busy, setBusy] = useState(false);
+  const [local, setLocal] = useState<Settled | null>(null);
+  const settled = local ?? settledOf(n);
+
+  if (settled) {
+    return (
+      <span className={`np-row__answer np-row__answer--${settled}`} data-testid="invitation-answer">
+        {t(`notifications.invitation.${settled}`)}
+      </span>
+    );
+  }
+
+  async function answer(choice: "accept" | "decline") {
+    setBusy(true);
+    try {
+      const joined = await answerInvitation(n.subject.id, choice);
+      setLocal(choice === "accept" ? "accepted" : "declined");
+      if (joined) {
+        // Its projects arrive with a sync (desktop); the web reads the server.
+        sync?.runSync();
+        toast(t("workspaces.join.joined", { name: joined.name }), "success");
+      } else {
+        toast(t("notifications.invitation.declinedToast", { title: n.subject.title }), "info");
+      }
+      if (!n.readAt) ctx?.markRead([n.id]);
+    } catch (e) {
+      const code = e && typeof e === "object" && "code" in e ? String((e as { code: unknown }).code) : "";
+      if (code === "invitation_invalid") {
+        setLocal("closed");
+        toast(t("notifications.invitation.gone"), "error");
+      } else if (code === "already_member") {
+        toast(t("workspaces.join.already"), "error");
+      } else {
+        toast(t("notifications.invitation.failed"), "error");
+      }
+    } finally {
+      setBusy(false);
+      ctx?.refresh();
+    }
+  }
+
+  return (
+    <span className="np-row__answers">
+      <button
+        type="button"
+        className="np-row__action"
+        disabled={busy}
+        onClick={() => void answer("decline")}
+        aria-label={t("notifications.invitation.declineFor", { title: n.subject.title })}
+        data-testid="invitation-decline"
+      >
+        {t("notifications.invitation.decline")}
+      </button>
+      <button
+        type="button"
+        className="np-row__action np-row__action--primary"
+        disabled={busy}
+        onClick={() => void answer("accept")}
+        aria-label={t("notifications.invitation.acceptFor", { title: n.subject.title })}
+        data-testid="invitation-accept"
+      >
+        {t("notifications.invitation.accept")}
+      </button>
+    </span>
   );
 }
