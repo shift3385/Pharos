@@ -2490,6 +2490,23 @@ account's names on the server (`PATCH /auth/me`, BASE-10).
   PATH. The workflow also uploads `pharos-cli-<version>-windows-x64`
   (zip + SHA256SUMS) and, from an `ubuntu-latest` job, the remote-only
   `pharos-cli-<version>-linux-x64`.
+- **Uninstalling with «delete the application data» (FIX-53):** Tauri's NSIS
+  template only removes `%APPDATA%com.pharos.desktop` and
+  `%LOCALAPPDATA%com.pharos.desktop`, and skips even that when the
+  uninstaller runs with `/UPDATE`. The secrets are in Windows Credential
+  Manager (ADR-0006), so they survived. The hooks now: (1) in
+  `NSIS_HOOK_PREUNINSTALL`, before anything is removed, ask for confirmation
+  (a text of its own when another version's installer launched the
+  uninstaller, which then runs in place: `$EXEDIR == $INSTDIR`); «No» quits
+  with exit code 1, which that installer reads as cancelled; passive mode
+  does not ask (`/DELETEAPPDATA` is the answer); (2) keep a copy of the CLI in
+  `$PLUGINSDIR`; (3) in `NSIS_HOOK_POSTUNINSTALL`, once the app is closed,
+  run `pharos setup-purge` (`cli/src/uninstall.rs`: deletes the generic
+  credentials whose target is `<user name>.<service>` for the services
+  `pharos`, `pharos-ai`, `Pharos CLI` and `pharos-test`) and remove the two
+  data folders and `%APPDATA%Pharoscli`, whatever the mode. The install
+  folder is never removed recursively. An installed uninstaller is the one of
+  its own version, so this applies when uninstalling a version that has it.
 - **Not code-signed:** no certificate is configured, so SmartScreen warns on
   install. Signing is out of scope for 0.1.0 and listed as a known limitation.
 - **API address:** the desktop starts with the build's `VITE_API_URL`

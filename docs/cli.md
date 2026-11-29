@@ -26,6 +26,12 @@ El plan completo y los bocetos están en [`design/l-int01-plan.md`](design/l-int
 
 - Lo usan los *hooks* del instalador y no aparece en la ayuda.
 - Lee el PATH sin expandir (`%USERPROFILE%\…` se queda así) y lo vuelve a escribir como `REG_EXPAND_SZ`. Solo toca esa entrada y avisa a Windows del cambio.
+
+`pharos setup-purge` elimina del Administrador de credenciales de Windows lo que guarda Pharos: la sesión iniciada, la clave de la base de datos, las claves de IA y los tokens de la línea de comandos.
+
+- Lo usa el desinstalador cuando se marca «eliminar los datos de la aplicación», después de confirmarlo, y no aparece en la ayuda.
+- Solo elimina las entradas de Pharos (servicios `pharos`, `pharos-ai`, `Pharos CLI` y `pharos-test`). No toca las de otros programas.
+- Las carpetas de datos las elimina el propio desinstalador.
 - El NSIS que usa Tauri trabaja con textos de 1024 caracteres como mucho, y muchos PATH son más largos: editarlo desde el instalador podría cortarlo.
 
 ## Compilarlo

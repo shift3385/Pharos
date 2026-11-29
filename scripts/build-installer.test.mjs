@@ -50,6 +50,42 @@ test("the installer ships the CLI as bin/pharos.exe with the PATH hooks (INT-01 
   assert.ok(text.startsWith("﻿"), "the hooks keep their BOM");
 });
 
+test("«delete the application data» removes everything, after asking (FIX-53)", () => {
+  const text = readFileSync(
+    new URL("../src-tauri/windows/installer-hooks.nsh", import.meta.url),
+    "utf8",
+  );
+  const macro = (name) =>
+    new RegExp(`!macro ${name}\\n([\\s\\S]*?)!macroend`).exec(text)?.[1] ?? "";
+  const pre = macro("NSIS_HOOK_PREUNINSTALL");
+  const post = macro("NSIS_HOOK_POSTUNINSTALL");
+  // Asked before anything is removed; «No» cancels the uninstall (exit 1 is
+  // «cancelled» for the installer that launched it).
+  assert.match(pre, /^\s*\$\{If\} \$DeleteAppDataCheckboxState = 1/);
+  assert.equal(pre.match(/MessageBox MB_YESNO/g)?.length, 2);
+  assert.match(pre, /\$EXEDIR == \$INSTDIR[\s\S]*NO se conservarán/);
+  assert.match(pre, /SetErrorLevel 1\s+Quit\s+pharos_purge_confirmed:/);
+  assert.ok(pre.indexOf("Quit") < pre.indexOf("setup-path remove"));
+  // The CLI outlives the install folder to delete the credentials.
+  assert.match(pre, /CopyFiles \/SILENT "\$INSTDIR\\bin\\pharos\.exe" "\$PLUGINSDIR\\pharos-purge\.exe"/);
+  assert.match(post, /"\$PLUGINSDIR\\pharos-purge\.exe" setup-purge/);
+  // Whatever the mode (Tauri skips its own deletion with /UPDATE).
+  assert.doesNotMatch(post, /UpdateMode/);
+  for (const dir of [
+    '"$APPDATA\\${BUNDLEID}"',
+    '"$LOCALAPPDATA\\${BUNDLEID}"',
+    '"$APPDATA\\${PRODUCTNAME}\\cli"',
+  ]) {
+    assert.ok(post.includes(`RMDir /r ${dir}`), dir);
+  }
+  // The install folder itself is never removed recursively.
+  assert.doesNotMatch(post, /RMDir \/r "\$INSTDIR/);
+  // NSIS strings hold 1024 characters at most.
+  for (const [, message] of pre.matchAll(/MessageBox \S+ "((?:[^"$]|\$.)*)"/g)) {
+    assert.ok(message.length < 1000, `${message.length} characters`);
+  }
+});
+
 test("tauri.conf.json lists no resources (tauri-build copies them on every cargo build)", () => {
   const conf = JSON.parse(
     readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"),
