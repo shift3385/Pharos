@@ -1365,7 +1365,10 @@ through `src-tauri/src/journal.rs`:
     that are not obsolete.
 - WCAG 2.1 AA by tokens (ADR-0027): semantic hues fill and border; text uses
   their `--color-*-text` tone. Field boundaries use `--color-border-input`
-  (≥ 3:1). Focus is `--color-focus` (navy on light, amber
+  (≥ 3:1). The «Otro» result (skipped and imported non-standard statuses)
+  is `--color-status-other`, a violet apart from the success, error and
+  warning hues and from the grey of «No ejecutado» (≥ 3:1 on every surface,
+  NC-7). Focus is `--color-focus` (navy on light, amber
   on dark and on the navy sidebar). `src/shared/theme/contrast.test.ts` reads
   `tokens.css` and fails the build if a text/background pair drops under
   4.5:1 or the focus under 3:1, in either theme.
