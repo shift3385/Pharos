@@ -5496,6 +5496,15 @@
       "disabled": "Desactivada",
       "disabledHint": "Un administrador del servidor desactivó esta cuenta: no puede entrar ni sincronizar, y no cuenta como miembro activo."
     },
+    "delete": {
+      "title": "Eliminar workspace",
+      "hint": "Lo elimina para todos sus miembros y sus invitaciones dejan de valer. Solo se puede si ya no tiene proyectos: muévelos a otro workspace o elimínalos antes.",
+      "action": "Eliminar workspace",
+      "confirmTitle": "¿Eliminar «{{workspace}}»?",
+      "confirm": "Todos sus miembros, tú también, dejarán de verlo. La copia de cada equipo se borrará en su próxima sincronización. No se puede deshacer.",
+      "confirmLabel": "Eliminar",
+      "done": "Workspace «{{workspace}}» eliminado"
+    },
     "invite": {
       "title": "Invitar a {{name}}",
       "role": "Rol",
@@ -5560,7 +5569,8 @@
       "lastManager": "El workspace necesita otro Test Manager antes.",
       "personal": "Un workspace personal no tiene otros miembros.",
       "offline": "Necesitas conexión con el servidor para esto.",
-      "generic": "No se pudo completar. Inténtalo de nuevo."
+      "generic": "No se pudo completar. Inténtalo de nuevo.",
+      "notEmpty": "Este workspace todavía tiene proyectos. Muévelos a otro workspace o elimínalos antes."
     },
     "rules": {
       "title": "Reglas",

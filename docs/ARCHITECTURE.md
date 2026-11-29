@@ -1606,7 +1606,10 @@ The QA tool tests itself at four levels:
   `<target>/tours`, an isolated profile whose `server.json` is pinned to the
   tour API (SEC-10), and downloads redirected to
   `e2e/results/tours/downloads` (the run fails if anything lands in the
-  user's Downloads). `scripts/build-manual.mjs` turns the steps into
+  user's Downloads). `scripts/manual-impact.mjs` (`npm run manual:impact`)
+  walks the tours' prerequisite tree (`madeBy`, `after`, `uses`, `partOf`)
+  from a chapter to every chapter that depends on it, for the entries of
+  `docs/manual/PENDIENTES.md`. `scripts/build-manual.mjs` turns the steps into
   `docs/manual/` (Spanish Markdown per chapter, prose from
   `docs/manual/fuentes/`, deterministic PNGs re-encoded with a zlib-only codec
   that keeps a committed image unless > 0.5 % of its pixels changed,
@@ -1656,7 +1659,16 @@ development and tests; compiled with `tsc` to `dist/` for production by
 either a native service or the `db` container of the root `docker-compose.yml`
 (`postgres:15-alpine`). Layered per domain module (routes → service/merge →
 repository), with a minimal forward-only SQL migration runner (`db/migrate.ts` +
-`migrations/`) that the server also runs on start. A migration may have a
+`migrations/`) that the server also runs on start. Before it, `db/ensureDatabase.ts`
+(FIX-54) creates the database of `DATABASE_URL` when Postgres answers that it
+does not exist (`3D000`): `CREATE DATABASE` from the `postgres` maintenance
+database (then `template1`) with the same account, logging that it did. Other
+connection errors pass through unchanged. When it cannot create it (no
+`CREATEDB` right, no maintenance database), start-up and `npm run migrate`
+stop with a `DatabaseSetupError` that prints the `psql` command (as
+`postgres`, `OWNER` the account of the URL) and the pgAdmin steps. A
+mistyped database name in `DATABASE_URL` therefore gives an empty server
+named in the log, not an error. A migration may have a
 TypeScript data step (`DATA_STEPS` in `migrate.ts`, the twin of the desktop's
 `RUST_STEPS`), run right after its SQL in the same transaction: if it throws,
 the SQL is rolled back and the migration is not recorded. The first is
@@ -1671,7 +1683,9 @@ core Postgres lacks). Modules:
   `automation_engineer`, `product_owner`, `viewer`); what each may do is the
   capability matrix `src/shared/contracts/workspace-roles.json`, mirrored by
   `roles.ts` (a test holds them equal). Routes: `GET/POST /workspaces`,
-  `PATCH/DELETE /workspaces/:id`, invitations
+  `PATCH/DELETE /workspaces/:id` (delete: a Test Manager, a `shared`
+  workspace without live projects, else `409 workspace_not_empty`; the app's
+  «Eliminar workspace» in «Miembros y roles», FIX-55), invitations
   (`POST/GET /workspaces/:id/invitations`, `DELETE …/:invitation`,
   `POST /invitations/preview` and `/accept`: one-time `PHX-…` codes of 128
   bits, only their SHA-256 stored), members (`PATCH/DELETE

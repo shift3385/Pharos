@@ -5496,6 +5496,15 @@
       "disabled": "Disabled",
       "disabledHint": "A server administrator disabled this account: it cannot sign in or sync, and does not count as an active member."
     },
+    "delete": {
+      "title": "Delete workspace",
+      "hint": "Deletes it for all its members, and its invitations stop working. Only possible once it has no projects: move them to another workspace or delete them first.",
+      "action": "Delete workspace",
+      "confirmTitle": "Delete “{{workspace}}”?",
+      "confirm": "All its members, you included, will stop seeing it. Each device's copy is deleted on its next sync. This cannot be undone.",
+      "confirmLabel": "Delete",
+      "done": "Workspace “{{workspace}}” deleted"
+    },
     "invite": {
       "title": "Invite to {{name}}",
       "role": "Role",
@@ -5560,7 +5569,8 @@
       "lastManager": "The workspace needs another Test Manager first.",
       "personal": "A personal workspace has no other members.",
       "offline": "You need a connection to the server for this.",
-      "generic": "It could not be completed. Try again."
+      "generic": "It could not be completed. Try again.",
+      "notEmpty": "This workspace still has projects. Move them to another workspace or delete them first."
     },
     "rules": {
       "title": "Rules",
