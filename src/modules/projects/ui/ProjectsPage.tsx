@@ -102,6 +102,16 @@ function ProjectList() {
         : allRows,
     [allRows, available, current, workspaces],
   );
+  // «Nuevo proyecto» creates in the shared workspace selected (NC-13), which
+  // needs `project.manage` there; without it the button says why.
+  const target = available && current?.kind === "shared" ? current : null;
+  const createBlocked =
+    target && !can(target.role, "project.manage")
+      ? t("projects.newForbidden", {
+          workspace: target.name,
+          role: t(`workspaces.roles.${target.role}`),
+        })
+      : null;
   const [sharing, setSharing] = useState<ProjectRow | null>(null);
   const canShare =
     available && current?.kind === "personal" && workspaces.some((w) => w.kind === "shared" && can(w.role, "members.manage"));
@@ -335,11 +345,23 @@ function ProjectList() {
               </span>
             </button>
           )}
-          <button className="pj-primary" type="button" onClick={() => setCreating(true)}>
+          <button
+            className="pj-primary"
+            type="button"
+            onClick={() => setCreating(true)}
+            disabled={createBlocked !== null}
+            title={createBlocked ?? undefined}
+            aria-describedby={createBlocked ? "pj-new-blocked" : undefined}
+          >
             <Plus size={16} aria-hidden="true" />
             <span className="header-action__label">{t("projects.new")}</span>
           </button>
         </div>
+        {createBlocked && (
+          <p id="pj-new-blocked" className="pj-page__note" data-testid="new-project-blocked">
+            {createBlocked}
+          </p>
+        )}
       </header>
 
       {sharing && (
@@ -353,10 +375,11 @@ function ProjectList() {
           }}
         />
       )}
-      {creating && rows !== null && (
+      {creating && rows !== null && !createBlocked && (
         <NewProjectWizard
           projects={rows}
           ownerId={ownerId}
+          workspace={target}
           onClose={() => setCreating(false)}
           onCreated={(project) => void created(project)}
         />

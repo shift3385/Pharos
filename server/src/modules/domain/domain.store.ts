@@ -128,11 +128,16 @@ export function createDomainStore(pool: Pool, clock: ServerClock) {
     }
 
     /** The workspace a write of the entity goes to: where it lives; for a
-     *  new one, where its project lives; for a new project (or anything
-     *  without one), the personal workspace. */
+     *  new one, where its project lives; for a new project, the workspace
+     *  the person chose (NC-13; `check` then refuses one they are not a
+     *  member of, or lack `project.manage` in), else (or anything without
+     *  a project) the personal workspace. */
     async function target(entity: string, id: string, payload: Record<string, unknown>): Promise<string> {
       const found = await home(entity, id);
       if (found) return found;
+      if (entity === "project" && typeof payload.workspaceId === "string" && payload.workspaceId !== "local") {
+        return payload.workspaceId;
+      }
       if (entity !== "project" && typeof payload.projectId === "string") {
         const project = await home("project", payload.projectId);
         if (project) return project;

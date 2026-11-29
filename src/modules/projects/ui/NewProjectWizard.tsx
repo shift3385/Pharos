@@ -57,12 +57,16 @@ const DEFAULT_DIGITS = 3;
 export function NewProjectWizard({
   projects,
   ownerId,
+  workspace,
   onClose,
   onCreated,
 }: {
   /** The user's projects: the sources to copy from and the prefixes in use. */
   projects: ProjectRow[];
   ownerId: string;
+  /** The shared workspace selected in the sidebar, where the project is
+   *  created (NC-13). None: the personal path, as before. */
+  workspace?: { id: string; name: string } | null;
   onClose: () => void;
   onCreated: (project: Project | null) => void;
 }) {
@@ -187,14 +191,15 @@ export function NewProjectWizard({
     const chosen: ReadonlySet<CopyPart> = source ? new Set(parts) : new Set();
     let project: Project | null;
     try {
-      project = await projectApi.create(
-        newProjectInput(
+      project = await projectApi.create({
+        ...newProjectInput(
           { name, prefix: shownPrefix, digits },
           ownerId,
           source,
           chosen,
         ),
-      );
+        ...(workspace ? { workspaceId: workspace.id } : {}),
+      });
     } catch (e) {
       setSaving(false);
       // A refusal the user was already told about (a toast) is not repeated.
@@ -332,6 +337,11 @@ export function NewProjectWizard({
       <h2 id={`${id}-title`} className="cd__title">
         {t("projects.wizard.title")}
       </h2>
+      {workspace && (
+        <p className="cd__msg" data-testid="new-project-workspace">
+          {t("projects.newIn", { workspace: workspace.name })}
+        </p>
+      )}
       <ol
         className="pj-wizard__steps"
         aria-label={t("projects.wizard.stepsLabel")}

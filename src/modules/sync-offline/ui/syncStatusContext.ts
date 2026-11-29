@@ -14,6 +14,10 @@ export interface SyncStatusValue {
   pending: number;
   syncing: boolean;
   runSync: () => void;
+  /** A quiet sync to wait for (after the one in flight, if any): true when
+   *  it went through. For a screen that needs its changes on the server
+   *  first (NC-13). Optional for test doubles. */
+  syncNow?: () => Promise<boolean>;
   openConflicts: () => void;
 }
 

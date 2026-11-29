@@ -210,6 +210,16 @@
   text-wrap: balance;
 }
 
+/* Why «Nuevo proyecto» is off in this workspace (NC-13). */
+.pj-page__note {
+  flex: 1 0 100%;
+  max-width: 720px;
+  margin: 0;
+  font-size: var(--fs-ui);
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+
 .pj-page__subtitle {
   max-width: 720px;
   margin: 0;

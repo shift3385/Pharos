@@ -412,7 +412,8 @@ Precisiones sobre lo decidido, sin cambiar la decisión:
   test los mantiene iguales. Rust la leerá con `include_str!` en W2.
 - **La web.** Lee en todos los workspaces del usuario. Escribe en el
   workspace del proyecto, con el rol de ese workspace. Un proyecto nuevo va
-  al personal hasta que W2 permita elegir dónde.
+  al personal hasta que W2 permita elegir dónde. **[cambia]** Ya se elige:
+  ver «Enmienda NC-13».
 - **Mover un proyecto.** Su evento de auditoría es un `update` del
   proyecto con `changes.workspaceId` y `summary.moved`. No es una acción
   nueva, porque el CHECK del escritorio la descartaría.
@@ -483,6 +484,8 @@ Precisiones sobre §6, sin cambiar la decisión.
   - No se comprueba el rol de los componentes (sync, claves, migraciones).
 - **El workspace de cada fila.**
   - Las filas nuevas siguen sellándose con el workspace `local` del equipo.
+    **[cambia]** Salvo un proyecto creado en un workspace compartido: ver
+    «Enmienda NC-13».
   - Un trigger de la 0040 les da el workspace de su proyecto en el mismo
     insert.
   - Las baselines de suite (0042, que es posterior) se sellan en
@@ -610,3 +613,70 @@ Precisiones sobre §7, sin cambiar la decisión salvo donde se marca.
 - **Pendiente.** Retención en el servidor (borrar el blob y conservar
   `blob_purged_at`), bajada bajo demanda, streaming de archivos grandes y
   ver los adjuntos en la web (EJE-06b).
+
+## Enmienda NC-13 (2026-11-28): crear un proyecto en un workspace compartido
+
+**Problema.** En la validación de 0.6.0, con el workspace compartido «Pharos»
+elegido en el selector, los dos proyectos creados acabaron en «Personal» y el
+otro miembro no los vio. «Nuevo proyecto» no decía dónde crear: el proyecto se
+sellaba con el workspace `local` del equipo, y el remap lo llevaba al
+personal en el siguiente sync. La única vía era moverlo después con
+«Compartir con un workspace…», y fallaba si el proyecto aún no estaba en el
+servidor. El boceto (`docs/bocetos/0.5.0-workspaces.html`) ya mostraba
+«Nuevo proyecto» dentro de un workspace compartido.
+
+**Decisión** (aprobada por el usuario: «crear el proyecto directamente en el
+workspace seleccionado si eres Test Manager de él; si no, el botón se
+desactiva y explica por qué»):
+
+- **Escritorio.** `ProjectInput` gana `workspaceId`.
+  - Si es un workspace `shared`, `workspace_for_new_project` sella el
+    proyecto con él, siempre que el rol de la cuenta en el espejo tenga
+    `project.manage`. Si no, responde `forbidden:project.manage` y no se
+    escribe nada. Un id desconocido responde `workspace not found`, en lugar
+    de dejarlo en «Personal» sin decirlo.
+  - Lo que cuelga del proyecto toma su workspace por los triggers de la 0040,
+    y su oplog se sella con él. El push va a ese workspace.
+  - `remap` no cambia: solo mueve filas del workspace `local`, así que nunca
+    devuelve el proyecto al personal.
+  - Con «Personal» elegido (o sin `workspaceId`) todo sigue como antes:
+    `local`, y al personal en el siguiente sync.
+- **Sin conexión: se crea igual.** El proyecto queda en el workspace
+  compartido de este equipo y llega al servidor en el siguiente sync. Decide
+  el rol del espejo, como en cualquier otro cambio sin conexión (§6). Si el
+  rol cambió mientras tanto, el servidor rechaza el push con `forbidden` y el
+  proyecto queda en «Rechazado por permisos», con «Descartar». Exigir conexión
+  solo para esto rompería la regla de que Pharos funciona sin conexión, y no
+  protege más: el servidor comprueba el rol en el push igualmente.
+- **Servidor.** El push ya comprobaba `project.manage` para un proyecto
+  nuevo en un compartido (`capabilityFor`): no cambia. La web
+  (`POST /api/projects`) acepta también `workspaceId`: el proyecto va a ese
+  workspace con el rol de allí (403 `forbidden` sin el rol o sin ser
+  miembro). Sin él, al personal, como antes. Esto sustituye a «Un proyecto
+  nuevo va al personal hasta que W2 permita elegir dónde» de la
+  implementación W1.
+- **UI.**
+  - En un compartido, el asistente dice «Se creará en «X».».
+  - Sin `project.manage`, «Nuevo proyecto» se desactiva. Debajo dice por
+    qué y qué hacer: pedirlo a un Test Manager, o crearlo en Personal y
+    compartirlo después. Lo dice también en el `title` y en la descripción
+    accesible del botón.
+  - El proyecto nuevo sale en la lista en cuanto se crea, porque su fila ya
+    lleva el workspace elegido.
+- **Mover un proyecto personal.**
+  - «Compartir con un workspace…» sale también en «Ajustes» del proyecto,
+    en la tarjeta «Workspace», que dice dónde está el proyecto.
+  - Si el servidor aún no tiene el proyecto (`not_found`), el diálogo
+    sincroniza (`syncNow` del contexto de sync, que espera a la
+    sincronización en curso) y vuelve a moverlo una vez. Solo si eso falla
+    pide repetirlo, sin conexión por ejemplo.
+
+**Pruebas.**
+- Rust (`workspaces_tests.rs`): el proyecto y su caso quedan en el
+  compartido, el remap no los mueve y los pendientes van allí. Sin el rol, o
+  sin ser miembro, no se escribe nada. «Personal» sigue el camino local.
+- Servidor (`workspaces.test.ts`): el push de un proyecto nuevo al
+  compartido llega al otro miembro, y el de un Test Analyst se rechaza. La
+  web crea donde se elige, con 403 sin el rol o desde fuera.
+- UI: `ProjectsPage.test.tsx`, `ProjectSettings.test.tsx` y
+  `workspaces.test.tsx` (sincronizar y reintentar el traslado, y el fallo).

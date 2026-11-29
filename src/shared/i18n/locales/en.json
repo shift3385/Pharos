@@ -1586,6 +1586,8 @@
     "title": "Projects",
     "subtitle": "Each project is a folder with its test plan and its test cases.",
     "new": "New project",
+    "newIn": "It will be created in «{{workspace}}».",
+    "newForbidden": "You cannot create projects in «{{workspace}}»: your role there is {{role}}. Ask a Test Manager to create it, or create one in Personal and share it afterwards.",
     "exportAll": "Export all",
     "exporting": "Exporting…",
     "exportProject": "Export project (ZIP)",
@@ -1688,6 +1690,9 @@
       "general": "General",
       "generalDesc": "Name and numbering of the test cases.",
       "exportDesc": "Test plan as PDF, cases as .xlsx and .feature, and the traceability matrix.",
+      "workspace": "Workspace",
+      "workspaceIn": "This project is in «{{workspace}}».",
+      "workspacePersonal": "This project is in your Personal workspace: only you see it. Share it so your team sees it.",
       "exportZip": "Export ZIP",
       "lossLabel": "Will be deleted",
       "lossPlans_one": "1 plan",
@@ -5547,7 +5552,8 @@
       "submit": "Move and share",
       "done": "“{{name}}” is now in “{{workspace}}”",
       "notManager": "you are {{role}}",
-      "notSynced": "«{{name}}» is not on the server yet: Pharos is sending it now. Press «Move and share» again in a few seconds."
+      "sending": "«{{name}}» is not on the server yet: sending it to move it…",
+      "notSynced": "«{{name}}» is not on the server yet and could not be sent now. Check the connection and press «Move and share» again."
     },
     "readOnly": "Read only. Your role in “{{name}}” is {{role}}: you can view and export, but not change anything.",
     "revoked": {

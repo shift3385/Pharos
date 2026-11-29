@@ -210,12 +210,16 @@ workspace, apruebe planes o reasigne los tokens de CI si alguien se va.
   la ha usado, y si dice «Caducada», revócala y crea otra.
 - **«Este código ya se usó o caducó».** Cada código sirve una vez. Revoca la
   invitación y crea otra.
-- **No veo «Compartir con un workspace…».** Aparece en «Proyectos» con tu
-  workspace «Personal» elegido, y solo si eres Test Manager de algún workspace
-  compartido.
-- **«… todavía no está en el servidor».** Acabas de crear el proyecto y aún no
-  se había enviado: Pharos lo envía en ese momento. Vuelve a pulsar «Mover y
-  compartir» en unos segundos.
+- **No veo «Compartir con un workspace…».** Aparece en el «⋯» de un proyecto
+  de «Proyectos» con tu workspace «Personal» elegido, y en «Ajustes» de ese
+  proyecto, en la tarjeta «Workspace». En los dos casos, solo si eres Test
+  Manager de algún workspace compartido.
+- **«… aún no está en el servidor: enviándolo para moverlo…».** Acabas de
+  crear el proyecto y aún no se había enviado: Pharos lo envía y lo mueve sin
+  que hagas nada. Si dice que no se pudo enviar, comprueba la conexión y
+  vuelve a pulsar «Mover y compartir».
+- **«Nuevo proyecto» está desactivado en el workspace del equipo.** Solo su
+  Test Manager crea proyectos allí. Debajo del botón se dice tu rol.
 - **«Aprobar versión N» está en gris.** El aviso de al lado dice por qué: eres
   su autor y el workspace pide aprobación independiente, o tu rol no aprueba
   eso (un Test Analyst aprueba casos, no planes). Pide la revisión a otra
