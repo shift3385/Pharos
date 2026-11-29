@@ -318,21 +318,32 @@ describe("recover with a code", () => {
     expect(unknown.json()).toEqual(wrong.json());
   });
 
-  it("locks recovery by code after five wrong codes, even with a right one", async () => {
+  // The wait after wrong codes (it replaced the fixed lock) is in
+  // auth.backoff.test.ts (NC-4).
+
+  it("keeps the code unused when the new password is the current one (NC-1)", async () => {
     const s = await register();
-    for (let i = 0; i < 5; i++) {
-      const res = await app.inject({
-        method: "POST",
-        url: "/auth/recover",
-        payload: {
-          email: "qa@pharos.dev",
-          code: "00000-00000",
-          newPassword: NEW_PASSWORD,
-        },
-      });
-      expect(res.json().code).toBe("invalid_recovery");
-    }
-    const locked = await app.inject({
+    const same = await app.inject({
+      method: "POST",
+      url: "/auth/recover",
+      payload: {
+        email: "qa@pharos.dev",
+        code: s.recoveryCodes[0],
+        newPassword: PASSWORD,
+      },
+    });
+    expect(same.statusCode).toBe(400);
+    expect(same.json().code).toBe("same_password");
+    // Nothing changed: the session is open and every code is still there.
+    expect((await refresh(s.refreshToken)).statusCode).toBe(200);
+    const { rows } = await pool.query<{ n: string }>(
+      `SELECT count(*) AS n FROM account_recovery_codes WHERE user_id = $1 AND used_at IS NULL`,
+      [s.user.id],
+    );
+    expect(Number(rows[0].n)).toBe(10);
+
+    // The same code then works with a different password.
+    const ok = await app.inject({
       method: "POST",
       url: "/auth/recover",
       payload: {
@@ -341,8 +352,18 @@ describe("recover with a code", () => {
         newPassword: NEW_PASSWORD,
       },
     });
-    expect(locked.statusCode).toBe(429);
-    expect((await login(PASSWORD)).statusCode).toBe(200);
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().recoveryCodesRemaining).toBe(9);
+  });
+
+  it("does not say same_password for a wrong code", async () => {
+    await register();
+    const res = await app.inject({
+      method: "POST",
+      url: "/auth/recover",
+      payload: { email: "qa@pharos.dev", code: "00000-00000", newPassword: PASSWORD },
+    });
+    expect(res.json().code).toBe("invalid_recovery");
   });
 });
 

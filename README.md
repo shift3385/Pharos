@@ -314,7 +314,7 @@ Both themes meet AA contrast. The audit and its open points are in
 | "Windows protected your PC" when installing              | The beta installer is not code-signed: More info → Run anyway                                          |
 | Installed app: "Could not reach the server"              | The installed app only talks to `localhost:3000`: start PostgreSQL and `cd server && npm start`        |
 | "Actualiza la app para sincronizar" (or `push 426`)      | The app version is not accepted by the server (Sync, above); install the version that matches it       |
-| "Demasiados intentos…" on sign-in                        | 10 attempts per minute per IP (`LOGIN_RATE_LIMIT_MAX`); wait a minute                                   |
+| "Demasiados intentos…" on sign-in                        | 10 attempts per minute per IP (`LOGIN_RATE_LIMIT_MAX`), or a wait after 3+ wrong passwords; the message says how long |
 
 ### Local data backups
 
@@ -545,6 +545,7 @@ Optional limits (defaults in brackets):
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `LOGIN_RATE_LIMIT_MAX`    | Attempts per client IP on `/auth/login`, `/auth/register` and the account recovery routes (`/auth/password`, `/auth/recover`, `/auth/reset/*`) [10] |
 | `LOGIN_RATE_LIMIT_WINDOW` | Window for that limit: milliseconds or `30 seconds`, `1 minute`, `2 hours`… [`1 minute`]; above the limit the API answers 429 |
+| `AUTH_BACKOFF`            | Progressive wait after consecutive failed sign-ins, recovery codes and reset links, per account and per IP: 30 s after 3, 1 min after 6, 3 after 9, 5 after 12, 15 min from 15 on [`true`] |
 | `BODY_LIMIT_BYTES`        | Largest request body [1 MiB]; above it the API answers 413                                                                    |
 | `SYNC_BODY_LIMIT_BYTES`   | Largest body on `/sync/*` (push batches) [8 MiB]                                                                              |
 | `SYNC_TOMBSTONE_DAYS`     | Days the server keeps the content of a deleted record before clearing it (the tombstone stays) [30]; `0` = never clear        |

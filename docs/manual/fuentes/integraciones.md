@@ -36,6 +36,13 @@ actual. Pharos lo enseña **una sola vez**, al crearlo; después solo guarda una
 huella. Caduca en el plazo que elijas (como mucho un año) y su dueño recibe un
 aviso 7 días antes.
 
+Un **token personal** puede no caducar: en «Caduca», elige «Sin caducidad».
+Pharos te avisa en el mismo diálogo, porque ese token funciona hasta que lo
+revoques y quien lo consiga podría usarlo como tú sin límite de tiempo. La
+lista lo muestra «Sin caducidad». Úsalo solo si de verdad lo necesitas y
+revócalo en cuanto dejes de usarlo. Los tokens de proyecto, los de CI,
+siempre caducan.
+
 La guía de la API, [api-v1.md](../api-v1.md), explica con ejemplos de
 `curl` cómo subir resultados, leer datos y comprobar la firma de un webhook.
 

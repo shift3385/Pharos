@@ -58,10 +58,13 @@ export const AuthErrors = {
       "account_disabled",
       "This account is disabled. Ask the server administrator.",
     ),
-  tooManyAttempts: () =>
+  // The progressive wait (NC-4, ADR-0045 amendment C): the body says how
+  // long is left, and the error handler adds a Retry-After header.
+  tooManyAttempts: (retryAfterSeconds: number) =>
     new AppError(
       429,
       "rate_limited",
-      "Too many attempts. Try again in 15 minutes.",
+      `Too many attempts. Try again in ${retryAfterSeconds} seconds.`,
+      { retryAfterSeconds },
     ),
 };

@@ -19,10 +19,13 @@ export type ApiScope = (typeof API_SCOPES)[number];
 /** What a CI job needs to report results: the default of a project token. */
 export const CI_SCOPES: ApiScope[] = ["projects:read", "runs:read", "runs:write"];
 
-/** Lifetimes the dialogs offer; the server takes at most a year. */
+/** Lifetimes the dialogs offer; the server takes at most a year. A personal
+ *  token may also have none («Sin caducidad», NC-2, ADR-0052 amendment A). */
 export const EXPIRY_DAYS = [30, 90, 180, 365] as const;
 export type ExpiryDays = (typeof EXPIRY_DAYS)[number];
 export const DEFAULT_EXPIRY_DAYS: ExpiryDays = 90;
+/** The dialog's choice: a number of days, or no expiry (personal only). */
+export type ExpiryChoice = ExpiryDays | "never";
 
 export type TokenStatus = "active" | "inactive" | "expired" | "revoked";
 
@@ -38,7 +41,8 @@ export interface ApiToken {
   scopes: ApiScope[];
   owner: { id: string; name: string };
   createdAt: string;
-  expiresAt: string;
+  /** Null: a personal token without expiry. */
+  expiresAt: string | null;
   lastUsedAt: string | null;
   lastUsedIp?: string | null;
   status: TokenStatus;
@@ -77,7 +81,7 @@ export const tokensApi = {
     serverApi.post<ApiToken>(`/workspaces/${workspaceId}/tokens/${id}/reassign`, {}),
 
   mine: async () => (await serverApi.get<{ tokens: ApiToken[] }>("/me/tokens")).tokens,
-  createPersonal: (input: { name: string; workspaceId: string | null; scopes: ApiScope[]; expiresAt: string }) =>
+  createPersonal: (input: { name: string; workspaceId: string | null; scopes: ApiScope[]; expiresAt: string | null }) =>
     serverApi.post<IssuedToken>("/me/tokens", input),
   revokeMine: (id: string) => del(`/me/tokens/${id}`, id),
 

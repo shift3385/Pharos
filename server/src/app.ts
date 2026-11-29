@@ -9,6 +9,7 @@ import { createTokenService } from "./modules/auth/tokens.js";
 import { createAuthRepository } from "./modules/auth/auth.repository.js";
 import { createAuthService } from "./modules/auth/auth.service.js";
 import { createAccountService } from "./modules/auth/account.service.js";
+import { createThrottle } from "./modules/auth/throttle.js";
 import { createAdminService, isDisabled } from "./modules/admin/admin.service.js";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { mailerFromEnv, type Mailer } from "./modules/auth/mailer.js";
@@ -161,6 +162,8 @@ export function buildApp(deps: {
         429,
         "rate_limited",
         `Too many attempts. Try again in ${ctx.after}.`,
+        // The clients show how long is left (NC-4).
+        { retryAfterSeconds: Math.max(1, Math.ceil(ctx.ttl / 1000)) },
       ),
   });
 
@@ -175,7 +178,9 @@ export function buildApp(deps: {
     },
   });
   const repo = createAuthRepository(pool);
-  const service = createAuthService({ repo, tokens });
+  // The progressive wait after failed sign-ins and recoveries (NC-4).
+  const throttle = createThrottle(pool, env.AUTH_BACKOFF);
+  const service = createAuthService({ repo, tokens, throttle });
   // One server clock for every web write and audit event.
   const clock = createServerClock();
   const account = createAccountService({
@@ -187,6 +192,7 @@ export function buildApp(deps: {
     publicUrl: env.APP_PUBLIC_URL,
     resetTtlMs: env.RESET_TOKEN_TTL,
     adminResetTtlMs: env.ADMIN_RESET_TTL,
+    throttle,
     log: app.log,
   });
   // The server administrator (SEC-11): PHAROS_ADMINS is applied once the
@@ -332,6 +338,8 @@ export function buildApp(deps: {
       });
     }
     if (error instanceof AppError) {
+      const wait = error.details?.retryAfterSeconds;
+      if (typeof wait === "number") void reply.header("retry-after", String(wait));
       return reply
         .code(error.statusCode)
         .send({ ...error.details, code: error.code, message: error.message });

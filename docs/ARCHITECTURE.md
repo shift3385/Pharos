@@ -1712,7 +1712,11 @@ core Postgres lacks). Modules:
   Storage and life:
   - Table `api_tokens` (migration 0029), holding only the SHA-256 of the
     token. The token is shown once.
-  - Expiry is mandatory and at most a year away.
+  - Expiry is at most a year away and mandatory for project tokens. A
+    personal token may have none («Sin caducidad», `expires_at` NULL,
+    migration 0032; ADR-0052 amendment A): the dialog warns, the lists say
+    «Sin caducidad», and every "live token" query reads
+    `expires_at IS NULL OR expires_at > now()`.
   - Rotation can keep the old secret working for up to 24 h.
   - Another Test Manager can reassign a token to themselves.
 
@@ -1918,8 +1922,17 @@ Hardening (BASE-06): `config/env.ts` validates the environment at start-up.
 In production it refuses a default/short JWT secret and `CORS_ORIGIN=*`.
 `app.ts` sets per-route policies in one `onRoute` hook:
 
-- a per-IP attempt limit on `/auth/login` and `/auth/register`
-  (`@fastify/rate-limit`, 429 `rate_limited`);
+- a per-IP attempt limit on `/auth/login`, `/auth/register` and the
+  account recovery routes (`@fastify/rate-limit`, 429 `rate_limited`);
+- a progressive wait after consecutive failures on `/auth/login`,
+  `/auth/recover` and `/auth/reset/check|confirm` (NC-4, ADR-0045
+  amendment C; `modules/auth/throttle.ts`, table `auth_throttle`, migration
+  0032). Per account (SHA-256 of the typed email, known or not) and per IP:
+  3 failures wait 30 s, 6 one minute, 9 three, 12 five, 15+ fifteen (the
+  cap). A success clears it, a day without failures too; never a permanent
+  lock. `AUTH_BACKOFF` turns it off (only the test suite does);
+- every 429 `rate_limited` carries `retryAfterSeconds` and `Retry-After`,
+  and the sign-in and recovery screens say how long to wait;
 - body limits of 1 MiB in general and 8 MiB on `/sync/*` and `/api/*` (413
   `payload_too_large`).
 

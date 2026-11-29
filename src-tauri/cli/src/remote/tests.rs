@@ -500,6 +500,23 @@ fn projects_and_doctor_ask_the_server() {
 }
 
 #[test]
+fn a_token_without_expiry_says_so() {
+    let me = json!({
+        "token": {"id": "00000000-0000-4000-8000-000000000003", "kind": "personal", "name": "CLI", "prefix": "phr_pat_Zx9q",
+                  "scopes": ["projects:read"], "expiresAt": null, "workspaceId": null, "projectId": null},
+        "owner": {"id": "00000000-0000-4000-8000-000000000004", "name": "Ana Pérez"}
+    });
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let p = Printer::new(crate::i18n::Lang::En, &mut out, &mut err);
+    let (line, warn) = describe_me(&p, &me);
+    assert_eq!(
+        line,
+        "Personal token of Ana Pérez · phr_pat_Zx9q · scopes: projects:read · no expiry"
+    );
+    assert!(warn.is_none());
+}
+
+#[test]
 fn expiry_is_counted_in_days() {
     assert_eq!(
         days_left("2026-11-25T10:00:00Z", days_from_civil(2026, 11, 18)),

@@ -191,6 +191,53 @@ describe("Mi perfil › Tokens personales", () => {
   });
 });
 
+describe("Mi perfil › Tokens personales › Sin caducidad (NC-2)", () => {
+  it("offers no expiry with a warning and sends expiresAt null", async () => {
+    serve({
+      "GET /me/tokens": { body: { tokens: [] } },
+      "POST /me/tokens": {
+        status: 201,
+        body: { token: "phr_pat_x", view: token({ kind: "personal", id: "t9", expiresAt: null }) },
+      },
+    });
+    renderWithProviders(<PersonalTokensSection workspaces={[]} />);
+    await userEvent.click(await screen.findByTestId("personal-token-new"));
+    expect(screen.queryByTestId("token-no-expiry-warning")).toBeNull();
+    await userEvent.type(screen.getByTestId("token-name"), "CLI fijo");
+    await userEvent.click(screen.getByTestId("token-expiry"));
+    await userEvent.click(screen.getByRole("option", { name: "Sin caducidad" }));
+    expect(screen.getByTestId("token-no-expiry-warning")).toHaveTextContent(
+      /funciona hasta que lo revoques/,
+    );
+    await expectNoAxeViolations(screen.getByRole("dialog"));
+    await userEvent.click(screen.getByTestId("token-create"));
+    await waitFor(() =>
+      expect(requests.find((r) => r.method === "POST")?.body).toMatchObject({ name: "CLI fijo", expiresAt: null }),
+    );
+  });
+
+  it("lists a token without expiry as «Sin caducidad»", async () => {
+    serve({
+      "GET /me/tokens": { body: { tokens: [token({ kind: "personal", id: "t9", name: "CLI fijo", expiresAt: null })] } },
+    });
+    renderWithProviders(<PersonalTokensSection workspaces={[]} />);
+    const row = (await screen.findByText("CLI fijo")).closest("tr")!;
+    expect(within(row).getByText("Sin caducidad")).toBeInTheDocument();
+    expect(within(row).getByText("Activo")).toBeInTheDocument();
+  });
+
+  it("a project token never offers it", async () => {
+    serve({
+      "GET /workspaces": { body: { workspaces: [team("test_manager")] } },
+      "GET /workspaces/ws-t/tokens": { body: { tokens: [], projects: [{ id: "p1", name: "Pagos Web" }] } },
+    });
+    integrationsTab();
+    await userEvent.click(await screen.findByTestId("project-token-new"));
+    await userEvent.click(screen.getByTestId("token-expiry"));
+    expect(screen.queryByRole("option", { name: "Sin caducidad" })).toBeNull();
+  });
+});
+
 describe("Workspace › Integraciones › Conectar CI", () => {
   it("builds the GitHub Actions step for a project and the formats chosen, without a token", async () => {
     serve({

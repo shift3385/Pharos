@@ -239,7 +239,44 @@ describe("«¿Olvidaste tu contraseña?»", () => {
       screen.getByRole("button", { name: "Cambiar la contraseña y entrar" }),
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "El correo o el código no son válidos.",
+      "Revisa el correo y el código. Cada código sirve una sola vez.",
+    );
+  });
+
+  async function submitCode(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(
+      screen.getByRole("button", { name: "¿Olvidaste tu contraseña?" }),
+    );
+    await user.type(screen.getByLabelText("Correo electrónico"), "qa@pharos.dev");
+    await user.type(screen.getByLabelText("Código de recuperación"), "7K2QD-M9XRT");
+    await user.type(screen.getByLabelText("Contraseña nueva"), "supersecret1");
+    await user.type(screen.getByLabelText("Repite la contraseña nueva"), "supersecret1");
+    await user.click(
+      screen.getByRole("button", { name: "Cambiar la contraseña y entrar" }),
+    );
+  }
+
+  it("says the new password is the current one and the code was not spent (NC-1)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(accountApi.recover).mockRejectedValue(
+      new ApiError(400, "same_password", "x"),
+    );
+    renderScreen();
+    await submitCode(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La contraseña nueva es igual a la actual. Elige otra: tu código no se ha gastado.",
+    );
+  });
+
+  it("says how long to wait after too many wrong codes (NC-4)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(accountApi.recover).mockRejectedValue(
+      new ApiError(429, "rate_limited", "x", 180),
+    );
+    renderScreen();
+    await submitCode(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Demasiados intentos. Espera 3 minutos y vuelve a intentarlo.",
     );
   });
 

@@ -129,6 +129,11 @@ describe("environment (BASE-06)", () => {
     expect(res.stderr).toContain("JWT_ACCESS_SECRET");
     expect(res.stderr).toContain("CORS_ORIGIN");
   });
+  it("turns the progressive wait on unless AUTH_BACKOFF says otherwise (NC-4)", () => {
+    expect(loadEnv(production).AUTH_BACKOFF).toBe(true);
+    expect(loadEnv({ ...production, AUTH_BACKOFF: "false" }).AUTH_BACKOFF).toBe(false);
+    expect(() => loadEnv({ ...production, AUTH_BACKOFF: "maybe" })).toThrow(/AUTH_BACKOFF/);
+  });
   it("parses LOGIN_RATE_LIMIT_WINDOW as a duration and rejects nonsense", () => {
     expect(parseDurationMs("60000")).toBe(60_000);
     expect(parseDurationMs("30 seconds")).toBe(30_000);

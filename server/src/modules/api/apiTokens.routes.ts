@@ -16,7 +16,9 @@ const scopes = z.array(z.enum(API_SCOPES)).min(1).max(API_SCOPES.length);
 const name = z.string().trim().min(1).max(120);
 const expiresAt = z.iso.datetime({ offset: true });
 const projectTokenSchema = z.object({ name, projectId: z.string().min(1).max(200), scopes, expiresAt });
-const personalTokenSchema = z.object({ name, workspaceId: z.uuid().nullable().default(null), scopes, expiresAt });
+// A personal token may have no expiry: `expiresAt: null` (NC-2, ADR-0052
+// amendment A). It has to be sent: leaving it out is still an error.
+const personalTokenSchema = z.object({ name, workspaceId: z.uuid().nullable().default(null), scopes, expiresAt: expiresAt.nullable() });
 const rotateSchema = z.object({ overlapHours: z.number().int().min(0).max(MAX_ROTATION_OVERLAP_HOURS).default(0) });
 
 export function apiTokenRoutes(

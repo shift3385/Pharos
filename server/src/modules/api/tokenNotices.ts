@@ -20,7 +20,8 @@ const OWNER_OK = `
     SELECT 1 FROM workspace_members m JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL
      WHERE m.workspace_id = t.workspace_id AND m.user_id = t.owner_user_id AND m.removed_at IS NULL))`;
 
-const LIVE = `t.revoked_at IS NULL AND t.expires_at > $1`;
+// A token without expiry (NC-2) is live and never gets the expiry notice.
+const LIVE = `t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at > $1)`;
 
 interface Claimed {
   id: string;
@@ -31,7 +32,8 @@ interface Claimed {
   owner_name: string;
   workspace_id: string | null;
   project_id: string | null;
-  expires_at: Date;
+  /** Null only for a personal token without expiry, never in `expiring`. */
+  expires_at: Date | null;
   owner_disabled: boolean;
 }
 
@@ -65,7 +67,7 @@ export function createTokenNotices(deps: { pool: Pool; membership: Membership; n
           workspaceId: t.workspace_id,
           projectId: t.project_id,
           subject: { entity: "api_token", id: t.id, key: t.display_prefix.slice(0, 64), title: t.name.slice(0, 300) },
-          data: { tokenKind: t.kind, expiresAt: t.expires_at.toISOString() },
+          data: { tokenKind: t.kind, expiresAt: t.expires_at?.toISOString() ?? null },
           dedupeKey: `token.expiring:${t.id}`,
         },
         deps.membership,
