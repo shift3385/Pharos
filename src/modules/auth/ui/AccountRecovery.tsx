@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { ArrowLeft } from "lucide-react";
 import { Alert } from "@shared/ui/Alert";
 import { serverHost, serverUrl } from "@shared/platform/serverUrl";
@@ -9,17 +10,28 @@ import { ApiError, NetworkError } from "../api/authApi";
 import { accountApi, tokenFromLink } from "../api/accountApi";
 import { useAuth } from "../state/useAuth";
 import { Field, PasswordField } from "./AuthField";
+import { rateLimitedKey } from "./retryWait";
 
 // «¿Olvidaste tu contraseña?» and the reset page (SEC-08, SEC-09 by email;
 // ADR-0045). Answers never say whether an email is registered.
 
 const KNOWN = new Set([
   "invalid_recovery",
+  // NC-1: the code was right; the new password is the current one.
+  "same_password",
   "invalid_reset_token",
   "rate_limited",
   "validation_error",
   "email_reset_disabled",
 ]);
+
+/** The message of a failed request: with the wait after too many attempts
+ *  (NC-4), the host when the server is unreachable. */
+function errorText(t: TFunction, error: unknown): string {
+  const limited = rateLimitedKey(t, error, "auth.recover.error");
+  if (limited) return t(limited.key, { wait: limited.wait });
+  return t(errorKey(error), { host: serverHost(serverUrl()) });
+}
 
 function errorKey(error: unknown): string {
   if (error instanceof NetworkError) return "auth.error.network";
@@ -135,7 +147,7 @@ function CodeForm() {
         left <= FEW_CODES ? "warning" : "success",
       );
     } catch (err) {
-      setError(t(errorKey(err), { host: serverHost(serverUrl()) }));
+      setError(errorText(t, err));
       setBusy(false);
     }
   }
@@ -226,7 +238,7 @@ function EmailForm({ onReset }: { onReset: (token: string) => void }) {
       );
       setSent(true);
     } catch (err) {
-      setError(t(errorKey(err), { host: serverHost(serverUrl()) }));
+      setError(errorText(t, err));
     } finally {
       setBusy(false);
     }
@@ -345,7 +357,7 @@ export function ResetView({
         if (err instanceof ApiError && err.code === "invalid_reset_token")
           setState("invalid");
         else {
-          setError(t(errorKey(err), { host: serverHost(serverUrl()) }));
+          setError(errorText(t, err));
           setState("ready");
         }
       });
@@ -370,7 +382,7 @@ export function ResetView({
     } catch (err) {
       if (err instanceof ApiError && err.code === "invalid_reset_token")
         setState("invalid");
-      else setError(t(errorKey(err), { host: serverHost(serverUrl()) }));
+      else setError(errorText(t, err));
     } finally {
       setBusy(false);
     }

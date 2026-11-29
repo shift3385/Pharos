@@ -156,7 +156,7 @@ de texto. En la versión web la guarda el navegador.
 
 ### 1.17. Cambiar el alias y el nombre
 
-Corrige lo que haga falta y pulsa «Guardar» (o Intro). En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil y su número de revisión, que sube con cada cambio. Los cambios llegan a tus otros equipos con la siguiente sincronización.
+Corrige lo que haga falta y pulsa «Guardar» (o Intro); el botón solo se activa cuando hay algún cambio. En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil. Los cambios llegan a tus otros equipos con la siguiente sincronización.
 
 ![Cambiar el alias y el nombre](img/acceso/17-perfil-guardar.png)
 
@@ -200,19 +200,30 @@ Al final de «Mi perfil», «Preferencias» guarda el idioma y el tema: claro, o
 
 - **«Correo o contraseña incorrectos.»** Revisa los dos: Pharos no dice cuál
   falla. El ojo del campo de la contraseña te deja ver lo que has escrito.
-- **«Demasiados intentos. Espera un momento y vuelve a intentarlo.»** Tras
-  10 intentos en un minuto, el servidor deja de aceptar más hasta que pasa
-  ese minuto. Espera y vuelve a probar.
+- **«Demasiados intentos. Espera 30 segundos y vuelve a intentarlo.»** Tras
+  3 contraseñas equivocadas seguidas, Pharos te hace esperar antes del
+  siguiente intento, y el mensaje dice cuánto falta. Si sigues fallando, la
+  espera crece: 1 minuto tras 6 fallos, 3 tras 9, 5 tras 12 y 15 minutos
+  desde el fallo 15, que es lo máximo. Nunca se bloquea la cuenta para
+  siempre, y al acertar se vuelve a empezar de cero. Si en un minuto llegan
+  más de 10 intentos desde el mismo equipo, el mensaje dice también cuánto
+  esperar.
 - **«Ese correo ya está registrado.»** Ya existe una cuenta con ese correo:
   entra con ella en lugar de crear otra.
 - **«Revisa los datos introducidos.»** Falta un campo, el correo no tiene
   formato de correo o la contraseña tiene menos de 8 caracteres.
-- **«El correo o el código no son válidos.»** El código no existe, ya lo
-  usaste o generaste códigos nuevos después. Pharos no dice cuál de las dos
-  cosas falla. Mayúsculas, espacios y guiones dan igual.
-- **«Demasiados intentos. Espera 15 minutos y vuelve a intentarlo.»** Tras 5
-  códigos equivocados en 15 minutos, la recuperación por código de esa cuenta
-  se bloquea 15 minutos.
+- **«Revisa el correo y el código. Cada código sirve una sola vez.»** El
+  correo no es el de tu cuenta, el código no existe, ya lo usaste o generaste
+  códigos nuevos después. Pharos no dice cuál de esas cosas falla.
+  Mayúsculas, espacios y guiones dan igual.
+- **«La contraseña nueva es igual a la actual. Elige otra: tu código no se
+  ha gastado.»** El código era bueno, pero la contraseña nueva es la que ya
+  tienes. Escribe otra y vuelve a pulsar el botón: el mismo código sigue
+  sirviendo.
+- **«Demasiados intentos. Espera 30 segundos y vuelve a intentarlo.»** Con
+  los códigos equivocados pasa lo mismo que con la contraseña: a partir de 3
+  seguidos hay que esperar, cada vez un poco más, hasta 15 minutos como
+  mucho. El mensaje dice cuánto falta.
 - **«Este enlace no es válido o ha caducado.»** Los enlaces del correo duran 30
   minutos y sirven una vez; pedir otro anula el anterior, y cambiar la
   contraseña anula los que hubiera. Pulsa «Pedir otro enlace».

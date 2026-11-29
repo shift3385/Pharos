@@ -265,6 +265,46 @@ describe("personal access tokens", () => {
     expect((await call(ana, "DELETE", `/me/tokens/${mine[0].id}`)).statusCode).toBe(204);
   });
 
+  it("may have no expiry: listed, counted, working and revocable (NC-2)", async () => {
+    const { ana } = await team();
+    const made = await call(ana, "POST", "/me/tokens", { name: "CLI fijo", scopes: ["projects:read"], expiresAt: null });
+    expect(made.statusCode).toBe(201);
+    expect(made.json().view).toMatchObject({ expiresAt: null, status: "active", expiringSoon: false });
+    expect((await pool.query("SELECT expires_at FROM api_tokens")).rows[0].expires_at).toBeNull();
+
+    const me = await api(made.json().token, "/me");
+    expect(me.statusCode).toBe(200);
+    expect(me.json().token.expiresAt).toBeNull();
+    expect((await api(made.json().token, "/projects")).statusCode).toBe(200);
+
+    const [listed] = (await call(ana, "GET", "/me/tokens")).json().tokens;
+    expect(listed).toMatchObject({ id: made.json().view.id, expiresAt: null, status: "active" });
+    // The administrator's list shows it too.
+    expect((await call(ana, "GET", `/admin/users/${ana.userId}/tokens`)).json().tokens[0].expiresAt).toBeNull();
+
+    // It counts as a live token for the limit of 20.
+    await pool.query(
+      `INSERT INTO api_tokens (kind, name, display_prefix, token_hash, owner_user_id, scopes, created_by, expires_at)
+       SELECT 'personal', 'n' || g, 'pat_x' || g, 'h' || g, $1, '{projects:read}', $1, NULL FROM generate_series(1, 19) g`,
+      [ana.userId],
+    );
+    const over = await call(ana, "POST", "/me/tokens", { name: "21", scopes: ["projects:read"], expiresAt: null });
+    expect(over.json().code).toBe("token_limit");
+
+    // Revoking still works, and the notices sweep leaves it alone.
+    expect((await call(ana, "DELETE", `/me/tokens/${made.json().view.id}`)).statusCode).toBe(204);
+    expect((await api(made.json().token, "/me")).json().code).toBe("token_revoked");
+    // An administrator's «revoke all» takes the rest, without expiry too.
+    expect((await call(ana, "POST", `/admin/users/${ana.userId}/tokens/revoke`)).json()).toEqual({ revoked: 19 });
+  });
+
+  it("needs expiresAt to be sent, and a project token always expires (NC-2)", async () => {
+    const { ana, ws } = await team();
+    const missing = await call(ana, "POST", "/me/tokens", { name: "x", scopes: ["projects:read"] });
+    expect(missing.json().code).toBe("validation_error");
+    expect((await projectToken(ana, ws, { expiresAt: null })).json().code).toBe("validation_error");
+  });
+
   it("someone else cannot revoke them", async () => {
     const { ana, luis } = await team();
     const t = (await call(ana, "POST", "/me/tokens", { name: "x", scopes: ["projects:read"], expiresAt: inDays(30) })).json();

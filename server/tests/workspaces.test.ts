@@ -323,6 +323,50 @@ describe("sharing a project (move-project) and roles on push", () => {
   });
 });
 
+describe("creating a project in a shared workspace (NC-13)", () => {
+  async function team() {
+    const ana = await register("ana@pharos.dev"); // Test Manager
+    const luis = await register("luis@pharos.dev"); // Test Analyst
+    const ws = await createShared(ana);
+    await join(ana, ws, luis, "test_analyst");
+    return { ana, luis, ws };
+  }
+
+  it("a desktop push of a new project into the shared workspace reaches the other member", async () => {
+    const { ana, luis, ws } = await team();
+    const res = (await push(ana, [project("p-team", { workspaceId: ws }), testCase("c-team", { projectId: "p-team", workspaceId: ws })], ws)).json();
+    expect(res).toMatchObject({ accepted: 2, rejected: [] });
+    const seen = (await pull(luis, ws)).json().docs.map((d: { entity: string; payload: { workspaceId: string } }) => [d.entity, d.payload.workspaceId]);
+    expect(seen.sort()).toEqual([["project", ws], ["test_case", ws]]);
+    // A Test Analyst cannot create one there (project.manage).
+    const refused = (await push(luis, [project("p-luis", { workspaceId: ws })], ws)).json();
+    expect(refused.rejected).toEqual([{ entity: "project", entityId: "p-luis", reason: "forbidden" }]);
+  });
+
+  it("the web creates it where the person chose, with the role there", async () => {
+    const { ana, luis, ws } = await team();
+    const made = await call(ana, "POST", "/api/projects", { name: "Equipo", workspaceId: ws });
+    expect(made.statusCode).toBe(200);
+    const { rows } = await pool.query("SELECT workspace_id, payload FROM documents WHERE entity = 'project'");
+    expect(rows.map((r) => [r.workspace_id, r.payload.workspaceId])).toEqual([[ws, ws]]);
+    const listed = (await call(luis, "GET", "/api/projects")).json().map((p: { name: string }) => p.name);
+    expect(listed).toEqual(["Equipo"]);
+    // Without the role, or in a workspace one is not a member of: 403.
+    const analyst = await call(luis, "POST", "/api/projects", { name: "Mío", workspaceId: ws });
+    expect([analyst.statusCode, analyst.json().code]).toEqual([403, "forbidden"]);
+    const outsider = await register("eva@pharos.dev");
+    const foreign = await call(outsider, "POST", "/api/projects", { name: "Ajeno", workspaceId: ws });
+    expect(foreign.statusCode).toBe(403);
+    // Without a workspace, the personal one, as before.
+    const plain = await call(luis, "POST", "/api/projects", { name: "Personal" });
+    expect(plain.statusCode).toBe(200);
+    const where = await pool.query(
+      "SELECT d.workspace_id, w.kind FROM documents d JOIN workspaces w ON w.id = d.workspace_id WHERE d.entity = 'project' AND d.payload->>'name' = 'Personal'",
+    );
+    expect(where.rows[0].kind).toBe("personal");
+  });
+});
+
 describe("clients without `workspaces` (ADR-0042 §3)", () => {
   it("the previous minor only reads: the union of its workspaces, without move tombstones", async () => {
     const ana = await register("ana@pharos.dev");
@@ -387,7 +431,7 @@ describe("hooks for notifications (track R)", () => {
     const base = { workspaceId: ws.id, workspaceName: "Equipo QA" };
     expect(seen).toEqual([
       ["invitationCreated", { ...base, invitationId: anonymous.id, actorId: ana.userId, inviteeUserId: null, role: "viewer", path: WORKSPACE_PATHS.invitation }, true],
-      ["invitationCreated", { ...base, invitationId: named.id, actorId: ana.userId, inviteeUserId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.invitation }, true],
+      ["invitationCreated", { ...base, invitationId: named.id, actorId: ana.userId, inviteeUserId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.invitation, respond: true }, true],
       ["memberJoined", { ...base, userId: luis.userId, role: "test_analyst", path: WORKSPACE_PATHS.members }, true],
       ["memberRemoved", { ...base, userId: luis.userId, actorId: ana.userId }, true],
     ]);

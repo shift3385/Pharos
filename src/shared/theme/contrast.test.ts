@@ -60,6 +60,9 @@ const EXTRA: [string, string, number][] = [
   ["color-success", "color-surface-1", 3], // state borders
   ["color-error", "color-surface-1", 3],
   ["color-warning", "color-surface-1", 3],
+  ["color-status-other", "color-bg-page", 3], // «Otro» bars, swatches, lines (NC-7)
+  ["color-status-other", "color-surface-1", 3],
+  ["color-status-other", "color-surface-2", 3],
 ];
 
 /** `color-mix(in srgb, <a> p, <b>)`: per-channel mix of the sRGB values. */

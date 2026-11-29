@@ -5,7 +5,14 @@ import { Alert } from "@shared/ui/Alert";
 import { InfoTip } from "@shared/ui/InfoTip";
 import { useToast } from "@shared/ui/Toast";
 import { useConfirm } from "@shared/ui/useConfirm";
-import { tokensApi, type ApiToken, type IssuedToken, type WorkspaceProject } from "../api/tokensApi";
+import {
+  DEFAULT_EXPIRY_DAYS,
+  expiryIn,
+  tokensApi,
+  type ApiToken,
+  type IssuedToken,
+  type WorkspaceProject,
+} from "../api/tokensApi";
 import { tokenFailure } from "./failure";
 import { NewTokenDialog, RotateTokenDialog, TokenCreatedDialog } from "./TokenDialogs";
 import { TokensTable } from "./TokensTable";
@@ -148,7 +155,13 @@ export function ProjectTokensSection({
           workspaceName={workspace.name}
           targets={projects}
           create={({ name, target, scopes, expiresAt }) =>
-            tokensApi.createProject(workspace.id, { name, projectId: target ?? "", scopes, expiresAt })
+            // A project token always expires: the dialog never offers «Sin caducidad».
+            tokensApi.createProject(workspace.id, {
+              name,
+              projectId: target ?? "",
+              scopes,
+              expiresAt: expiresAt ?? expiryIn(DEFAULT_EXPIRY_DAYS),
+            })
           }
           onCreated={(x) => {
             setCreating(false);

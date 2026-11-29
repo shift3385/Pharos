@@ -28,6 +28,8 @@ export const testEnv: Env = {
   // Far above what one test file sends, so only the limit tests hit it.
   LOGIN_RATE_LIMIT_MAX: 1000,
   LOGIN_RATE_LIMIT_WINDOW: 60_000,
+  // The progressive wait is tested in auth.backoff.test.ts only.
+  AUTH_BACKOFF: false,
   BODY_LIMIT_BYTES: 1_048_576,
   SYNC_BODY_LIMIT_BYTES: 8_388_608,
   SYNC_TOMBSTONE_DAYS: 30,
@@ -80,5 +82,5 @@ export async function setupTestApp(
 }
 
 export async function truncateAll(pool: Pool): Promise<void> {
-  await pool.query("TRUNCATE refresh_tokens, users RESTART IDENTITY CASCADE");
+  await pool.query("TRUNCATE refresh_tokens, users, auth_throttle RESTART IDENTITY CASCADE");
 }

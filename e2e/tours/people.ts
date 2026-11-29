@@ -321,6 +321,19 @@ function defectInputOf(d: Doc): Json {
  *  loader of `cuenta-jorge` runs after Liomar's). Idempotent. */
 export const registerJorge = () => jorge.ensureAccount();
 
+/** Jorge, invited by name (NC-12): «Aceptar» on his notice, no code. The
+ *  open `invitation.received` of `workspaceName` that he can answer. */
+export async function jorgeAcceptsFromNotice(workspaceName: string = TEAM.workspace) {
+  const { items } = await jorge.get<{ items: { kind: string; subject: { id: string; title: string }; data: Json }[] }>(
+    "/api/me/notifications?since=0",
+  );
+  const notice = items.find(
+    (n) => n.kind === "invitation.received" && n.subject.title === workspaceName && n.data.respond === true && !n.data.status,
+  );
+  if (!notice) throw new Error(`Jorge has no open invitation to «${workspaceName}»`);
+  return jorge.post<WorkspaceView>(`/invitations/${notice.subject.id}/accept`);
+}
+
 /** Jorge pastes the code in «Unirse con un código…»: preview, then join. */
 export async function jorgeAcceptsInvitation(code: string) {
   await jorge.post("/invitations/preview", { code });

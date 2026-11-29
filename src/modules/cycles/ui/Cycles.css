@@ -254,8 +254,8 @@
   background: var(--color-warning);
 }
 
-.cy-progress__seg[data-tone="info"] {
-  background: var(--color-info);
+.cy-progress__seg[data-tone="other"] {
+  background: var(--color-status-other);
 }
 
 .cy-progress__text {

@@ -24,6 +24,7 @@ import {
   lockPersonal,
 } from "../admin/admin.service.js";
 import { emitNotification } from "../notifications/notifications.js";
+import { accountKey, ipKey, type Throttle } from "./throttle.js";
 
 // Changing and recovering the account password (SEC-08, SEC-09 by email;
 // ADR-0045). Every change runs in one transaction under the write lock of
@@ -37,10 +38,9 @@ import { emitNotification } from "../notifications/notifications.js";
 // stored for the web (IA-12, ADR-0034), since whoever recovers it may not be
 // its owner; a change from the profile keeps it.
 
-/** Wrong codes per account before recovery by code locks, and for how long
- *  the count and the lock last. */
-export const MAX_CODE_FAILURES = 5;
-const ATTEMPT_WINDOW = "15 minutes";
+// Wrong codes and reset links wait progressively, per account and per
+// client IP (NC-4, ADR-0045 amendment C; ./throttle.ts). The fixed lock of
+// 5 wrong codes for 15 minutes it replaces is no longer written.
 /** One reset email per account per minute at most. */
 const EMAIL_COOLDOWN = "60 seconds";
 
@@ -77,9 +77,10 @@ export function createAccountService(deps: {
   resetTtlMs: number;
   /** How long a link made by a server administrator works (24 h). */
   adminResetTtlMs: number;
+  throttle: Throttle;
   log?: { error: (obj: unknown, msg: string) => void };
 }) {
-  const { pool, repo, clock, mailer, publicUrl } = deps;
+  const { pool, repo, clock, mailer, publicUrl, throttle } = deps;
   const emailReset = Boolean(mailer && publicUrl);
 
   /** A hash to verify against when the email is unknown, so an unknown
@@ -264,26 +265,26 @@ export function createAccountService(deps: {
       });
     },
 
-    /** Sets a new password with a recovery code and opens a session. */
+    /** Sets a new password with a recovery code and opens a session.
+     *  `ip` is the client's, for the progressive wait (NC-4). */
     async recover(
       input: RecoverInput,
+      ip: string,
     ): Promise<Session & { recoveryCodesRemaining: number }> {
+      // Keyed by the email as typed (normalized), known or not, so the wait
+      // never tells which accounts exist.
+      const keys = [accountKey(input.email), ipKey(ip)];
+      await throttle.check("recover", keys);
       const user = await repo.findByEmail(input.email.toLowerCase());
       const code = normalizeRecoveryCode(input.code);
       // A disabled account answers like one that does not exist (SEC-12).
       if (!user || user.disabled_at) {
         await verifyRecoveryCode(await decoyHash(), code ?? "0000000000");
+        await throttle.fail("recover", keys);
         throw AuthErrors.invalidRecovery();
       }
       const outcome = await tx(async (client) => {
         await lock(client, user.id);
-        const { rows: attempts } = await client.query<{ locked: boolean }>(
-          `SELECT locked_until IS NOT NULL AND locked_until > now() AS locked
-             FROM account_recovery_attempts WHERE user_id = $1`,
-          [user.id],
-        );
-        if (attempts[0]?.locked) return "locked" as const;
-
         const { rows: codes } = await client.query<{
           id: string;
           code_hash: string;
@@ -300,35 +301,16 @@ export function createAccountService(deps: {
             }
           }
         }
-        if (!match) {
-          // Counted in its own window; the 5th wrong code locks recovery by
-          // code for this account.
-          await client.query(
-            `INSERT INTO account_recovery_attempts (user_id, failures, window_start)
-             VALUES ($1, 1, now())
-             ON CONFLICT (user_id) DO UPDATE SET
-               failures = CASE WHEN account_recovery_attempts.window_start < now() - $2::interval
-                               THEN 1 ELSE account_recovery_attempts.failures + 1 END,
-               window_start = CASE WHEN account_recovery_attempts.window_start < now() - $2::interval
-                                   THEN now() ELSE account_recovery_attempts.window_start END,
-               locked_until = NULL`,
-            [user.id, ATTEMPT_WINDOW],
-          );
-          await client.query(
-            `UPDATE account_recovery_attempts SET locked_until = now() + $3::interval
-              WHERE user_id = $1 AND failures >= $2`,
-            [user.id, MAX_CODE_FAILURES, ATTEMPT_WINDOW],
-          );
-          return "wrong" as const;
-        }
+        if (!match) return "wrong" as const;
+        // NC-1: a valid code proves the account is theirs, so saying that
+        // the new password is the current one reveals nothing; the code is
+        // not spent and can be used again with another password.
+        if (await verifyPassword(user.password_hash, input.newPassword))
+          return "same" as const;
 
         await client.query(
           `UPDATE account_recovery_codes SET used_at = now() WHERE id = $1`,
           [match],
-        );
-        await client.query(
-          `DELETE FROM account_recovery_attempts WHERE user_id = $1`,
-          [user.id],
         );
         const sessionsClosed = await setPassword(
           client,
@@ -346,8 +328,12 @@ export function createAccountService(deps: {
         });
         return { codesRemaining };
       });
-      if (outcome === "locked") throw AuthErrors.tooManyAttempts();
-      if (outcome === "wrong") throw AuthErrors.invalidRecovery();
+      if (outcome === "wrong") {
+        await throttle.fail("recover", keys);
+        throw AuthErrors.invalidRecovery();
+      }
+      await throttle.clear("recover", keys);
+      if (outcome === "same") throw AuthErrors.samePassword();
       const fresh = await requireUser(user.id);
       return {
         ...(await deps.issueSession(fresh)),
@@ -409,7 +395,11 @@ export function createAccountService(deps: {
      *  the administrator who made it, if one did (SEC-11). */
     async checkReset(
       token: string,
+      ip: string,
     ): Promise<{ email: string; issuedBy: string | null }> {
+      // A wrong link waits progressively per client IP (NC-4).
+      const keys = [ipKey(ip)];
+      await throttle.check("reset", keys);
       const { rows } = await pool.query<{
         email: string;
         issued_by_name: string | null;
@@ -421,7 +411,11 @@ export function createAccountService(deps: {
             AND u.disabled_at IS NULL`,
         [sha256(token)],
       );
-      if (!rows[0]) throw AuthErrors.invalidResetToken();
+      if (!rows[0]) {
+        await throttle.fail("reset", keys);
+        throw AuthErrors.invalidResetToken();
+      }
+      await throttle.clear("reset", keys);
       return { email: rows[0].email, issuedBy: rows[0].issued_by_name };
     },
 
@@ -510,8 +504,14 @@ export function createAccountService(deps: {
 
     /** Sets a new password with a reset link; the link is spent by the same
      *  statement that checks it, so it works once. */
-    async confirmReset(token: string, newPassword: string): Promise<void> {
-      await tx(async (client) => {
+    async confirmReset(
+      token: string,
+      newPassword: string,
+      ip: string,
+    ): Promise<void> {
+      const keys = [ipKey(ip)];
+      await throttle.check("reset", keys);
+      const done = await tx(async (client) => {
         const { rows } = await client.query<{
           user_id: string;
           issued_by: string | null;
@@ -523,7 +523,7 @@ export function createAccountService(deps: {
           [sha256(token)],
         );
         const spent = rows[0];
-        if (!spent) throw AuthErrors.invalidResetToken();
+        if (!spent) return false;
         await lock(client, spent.user_id);
         const sessionsClosed = await setPassword(
           client,
@@ -538,7 +538,13 @@ export function createAccountService(deps: {
           sessionsClosed,
           ...(aiWebKeyRemoved && { aiWebKeyRemoved }),
         });
+        return true;
       });
+      if (!done) {
+        await throttle.fail("reset", keys);
+        throw AuthErrors.invalidResetToken();
+      }
+      await throttle.clear("reset", keys);
     },
   };
 }

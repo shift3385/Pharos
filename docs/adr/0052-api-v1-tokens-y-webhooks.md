@@ -5,7 +5,7 @@
     1. solo el Test Manager crea tokens de proyecto y webhooks;
     2. un token de proyecto es de quien lo crea, nunca puede más que el rol actual de esa persona, y otro Test Manager puede reasignarlo;
     3. la UI va en la página del workspace › «Integraciones» y en «Mi perfil › Tokens personales»; el administrador revoca desde «Administración › Usuarios»;
-    4. la caducidad es obligatoria: como máximo un año, 90 días por defecto;
+    4. la caducidad es obligatoria: como máximo un año, 90 días por defecto (la enmienda A, de 2026-11-28, permite que un token **personal** no caduque);
     5. los webhooks a la red privada están bloqueados salvo que una variable de entorno los permita;
     6. DEU-01 va al final de la ola;
     7. el quality gate en el servidor se aplaza a 0.7.0.
@@ -318,3 +318,19 @@ El usuario aprobó el plan con las tres recomendaciones: el aviso de caducidad d
   - en el escritorio, un workspace recién creado no aparecía en el selector hasta la siguiente sincronización (FIX-33);
   - compartir un proyecto todavía sin enviar respondía «No se pudo completar» (FIX-34).
 - **Test del SSRF:** la prueba de rebinding ya no consulta DNS real (`localtest.me`). `TargetPolicy.resolve` deja inyectar un resolutor falso que responde 127.0.0.1, y la prueba exige `EPRIVATE`.
+
+### Enmienda A · Tokens personales sin caducidad (NC-2, 2026-11-28)
+
+- **Qué pidió el usuario.** Al validar 0.6.0 pidió poder crear un token personal «Sin caducidad», con un aviso claro, como en GitHub. Lo transmitió el coordinador. Cambia la decisión 4 solo para los tokens personales.
+- **Decisión:**
+  - En «Nuevo token personal», el campo «Caduca» añade la opción «Sin caducidad» después de 30, 90, 180 y 365 días. 90 días sigue siendo el valor por defecto.
+  - Al elegirla, el diálogo muestra un aviso: el token funciona hasta que se revoque, quien lo consiga puede actuar como su dueño sin límite de tiempo, y conviene elegir una fecha salvo que haga falta de verdad.
+  - La API la recibe como `expiresAt: null` en `POST /me/tokens`. El campo sigue siendo obligatorio: omitirlo es `validation_error`, así que un cliente anterior no crea tokens sin caducidad por descuido.
+  - Los **tokens de proyecto** (CI) siguen caducando siempre. Su ruta rechaza `null`, y la base lo impide con `CHECK (kind = 'personal' OR expires_at IS NOT NULL)`. La rotación conserva su caducidad, como antes.
+  - Las vistas y `/api/v1/me` devuelven `expiresAt: null`. Las listas («Mi perfil», «Administración › Usuarios») dicen «Sin caducidad», nunca «Caduca pronto», y el barrido de avisos no les envía `token.expiring`.
+  - Un token sin caducidad cuenta como vivo para el límite de 20 por persona, y se revoca igual: por su dueño, o por un administrador uno a uno o con «Revocar sus tokens…».
+- **Consecuencias:**
+  - Migración del servidor **0032**: `api_tokens.expires_at` admite `NULL`. Todas las consultas de tokens vivos pasan a `expires_at IS NULL OR expires_at > now()`.
+  - Contrato de la API: `token.expiresAt` de `/api/v1/me` puede ser `null`. El CLI y la acción solo lo muestran, no lo usan para decidir nada.
+  - El riesgo de un token filtrado sin caducidad queda en manos de su dueño, que puede revocarlo. Por eso la opción solo existe para tokens personales, que actúan como una sola persona, y no para los de CI, que suelen vivir en secretos compartidos.
+- **Alternativa descartada:** una fecha libre de hasta varios años. Sigue obligando a renovar y no es lo que se pidió.

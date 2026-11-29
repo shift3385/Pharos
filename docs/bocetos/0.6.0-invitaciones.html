@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Invitar a varias personas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: una columna de bocetos; cada boceto es un marco 1:1 de la app con sus notas debajo. Misma paleta que los bocetos anteriores de Pharos. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --sunken:#eef1f6; --fg:#14213a; --muted:#5a6680; --line:#d7dde8;
+  --navy:#1e3a6e; --accent:#2f6fd6; --ok:#1d7a4a; --ok-bg:#e3f4ea; --warn:#9a5b00; --warn-bg:#fff1d6;
+  --err:#b42318; --err-bg:#fde8e6; --neutral-bg:#e9edf3; --new:#7a3fd1; --new-bg:#f1e9fd; --on-accent:#ffffff;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1522; --surface:#172033; --sunken:#1d2840; --fg:#e6ebf5; --muted:#9aa6bf; --line:#2c3a56;
+  --navy:#9db8ec; --accent:#6a9cf0; --ok:#5fd394; --ok-bg:#16352a; --warn:#f2b553; --warn-bg:#3a2c12;
+  --err:#ff8a7d; --err-bg:#3d1c1a; --neutral-bg:#24304a; --new:#c39bff; --new-bg:#2c2246; --on-accent:#0f1522; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1522; --surface:#172033; --sunken:#1d2840; --fg:#e6ebf5; --muted:#9aa6bf; --line:#2c3a56;
+  --navy:#9db8ec; --accent:#6a9cf0; --ok:#5fd394; --ok-bg:#16352a; --warn:#f2b553; --warn-bg:#3a2c12;
+  --err:#ff8a7d; --err-bg:#3d1c1a; --neutral-bg:#24304a; --new:#c39bff; --new-bg:#2c2246; --on-accent:#0f1522; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:980px;margin:0 auto;display:grid;gap:44px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:1.9rem;color:var(--navy)}
+h2{font-size:1.3rem;color:var(--navy)}
+h3{font-size:1.02rem}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch;margin-top:6px}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.block{display:grid;gap:14px}
+.note{max-width:74ch;margin:0;padding-left:20px}
+.note li{margin-bottom:4px}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.bar h3{flex:1;min-width:180px}
+.body{padding:16px 18px;display:grid;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);
+  border-radius:7px;padding:6px 12px;font:500 .85rem var(--f-body);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.new{outline:2px dashed var(--new);outline-offset:3px;border-radius:7px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)} .warn{background:var(--warn-bg);color:var(--warn)}
+.err{background:var(--err-bg);color:var(--err)} .neutral{background:var(--neutral-bg);color:var(--muted)}
+.role{background:var(--new-bg);color:var(--new)}
+.muted{color:var(--muted)} .small{font-size:.82rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+select,input[type=text]{font:inherit;font-size:.86rem;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+label{font-size:.82rem;font-weight:600;display:grid;gap:4px}
+.split{display:grid;grid-template-columns:240px 1fr;min-height:300px}
+.side{background:var(--sunken);border-right:1px solid var(--line);padding:14px;display:grid;align-content:start;gap:10px;min-width:0}
+.content{padding:16px 18px;min-width:0;display:grid;align-content:start;gap:12px}
+.switch{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;display:grid;gap:2px}
+.menu{border:1px solid var(--line);background:var(--surface);border-radius:8px;box-shadow:0 8px 24px rgba(20,33,58,.14);padding:6px;display:grid;gap:2px}
+.menu .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;font-size:.86rem}
+.menu .item.sel{background:var(--sunken);font-weight:600}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.nav{font-size:.86rem;color:var(--muted);display:grid;gap:4px}
+.nav .on{color:var(--fg);font-weight:600}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-radius:8px;padding:10px 14px;font-size:.88rem}
+.banner.info{background:var(--neutral-bg)} .banner.warn{background:var(--warn-bg);color:var(--fg)} .banner.err{background:var(--err-bg);color:var(--fg)}
+.banner b{font-weight:600}
+.dialog{max-width:520px;margin:18px auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 12px 32px rgba(20,33,58,.16);overflow:hidden}
+.dialog .body{gap:12px}
+.dialog footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--sunken)}
+.backdrop{background:var(--sunken);padding:8px 16px}
+.code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:1.15rem;letter-spacing:.08em;background:var(--sunken);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cardrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.proj{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:6px}
+.check{color:var(--ok);font-weight:700} .dash{color:var(--muted)}
+.matrix td:not(:first-child),.matrix th:not(:first-child){text-align:center}
+.matrix td{font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted)}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-size:.82rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:var(--surface)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 4px 2px 10px;font-size:.82rem;background:var(--sunken);border:1px solid var(--line)}
+.chip.user{background:var(--ok-bg);border-color:transparent}
+.chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.9rem;padding:0 4px}
+.chips input{border:0;flex:1;min-width:140px;padding:4px}
+.sugg{border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,33,58,.14);padding:4px;display:grid;gap:2px;background:var(--surface)}
+.sugg div{padding:6px 8px;border-radius:6px;font-size:.86rem;display:grid}
+.sugg div.sel{background:var(--sunken)}
+.res{display:grid;gap:10px}
+.res .row{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+.res .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.np{max-width:420px;margin:0 auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+</style>
+
+<main>
+<header class="block">
+  <span class="eyebrow">Pharos 0.6.x · NC-11 y NC-12 (Opción A) · boceto para aprobar</span>
+  <h1>Invitar a varias personas</h1>
+  <p class="lead">El campo «Para quién» pasa a ser «Nombre o correo»: sugiere cuentas del servidor y admite varias personas a la vez. Quien ya tiene cuenta recibe la invitación en Pharos y la acepta sin código; quien no la tiene recibe su propio código. Lo marcado con borde morado discontinuo es nuevo.</p>
+  <nav class="toc" aria-label="Bocetos">
+    <a href="#dialogo">1 · Diálogo</a><a href="#resultado">2 · Resultado</a><a href="#aviso">3 · Aviso</a><a href="#lista">4 · Invitaciones</a>
+  </nav>
+</header>
+
+<section class="block" id="dialogo">
+  <h2>1 · «Invitar a Equipo QA Pagos»</h2>
+  <div class="backdrop"><div class="dialog">
+    <div class="body">
+      <h3>Invitar a Equipo QA Pagos</h3>
+      <label>Rol <select><option>Test Analyst</option></select></label>
+      <span class="small muted">Escribe y revisa casos, ejecuta y registra defectos.</span>
+      <label>Nombre o correo
+        <span class="chips new">
+          <span class="chip user">Ana Pérez · ana@pagos.test <button aria-label="Quitar Ana Pérez">×</button></span>
+          <span class="chip">luis@externo.com <button aria-label="Quitar luis@externo.com">×</button></span>
+          <input type="text" value="jor" aria-label="Nombre o correo">
+        </span>
+      </label>
+      <div class="sugg new" role="listbox" aria-label="Personas con cuenta en este servidor">
+        <div class="sel"><b>Jorge L. Meneses</b><span class="small muted">jorge@pagos.test</span></div>
+        <div><b>Jordana Ruiz</b><span class="small muted">jordana@pagos.test</span></div>
+      </div>
+      <span class="small muted new">Elige a alguien con cuenta en este servidor, o escribe un correo o un nombre y pulsa Intro. Todas entran con el mismo rol.</span>
+      <label>Caduca en <select><option>7 días</option></select></label>
+    </div>
+    <footer><button class="btn">Cancelar</button><button class="btn primary">Invitar a 2 personas</button></footer>
+  </div></div>
+  <ul class="note">
+    <li>Las sugerencias salen a partir de 3 letras, unos 300 ms después de dejar de escribir, y son 5 como mucho: cuentas activas del servidor conectado que aún no son miembros (por nombre o por el inicio del correo). Solo las pide quien puede invitar (Test Manager), y el servidor limita cuántas búsquedas por minuto.</li>
+    <li>Intro, coma o «Invitar» convierten lo escrito en una persona sin cuenta. Si es el correo de una cuenta del servidor, el servidor la trata como tal.</li>
+    <li>Sin nadie en el campo, «Crear invitación» hace un código para quien sea, como hasta ahora.</li>
+  </ul>
+</section>
+
+<section class="block" id="resultado">
+  <h2>2 · «Invitaciones creadas»</h2>
+  <div class="backdrop"><div class="dialog">
+    <div class="body">
+      <h3>Invitaciones creadas</h3>
+      <div class="res new">
+        <div class="row"><div class="head"><b>Ana Pérez</b><span class="pill ok">En Pharos</span></div>
+          <span class="small muted">Le llega un aviso en Pharos para aceptar o rechazar. No necesita código.</span></div>
+        <div class="row"><div class="head"><b>luis@externo.com</b><button class="btn">Copiar</button></div>
+          <div class="code">PHX-7Q2M-K9TD-…</div></div>
+      </div>
+      <span class="small muted">Servidor: https://pharos.equipo.test · Los códigos sirven una vez, caducan el 5 dic 2026 y solo se muestran ahora.</span>
+    </div>
+    <footer><button class="btn">Cerrar</button></footer>
+  </div></div>
+  <ul class="note"><li>«Copiar» copia el texto de esa persona: workspace, servidor y su código. Cada persona sin cuenta tiene su propio código.</li></ul>
+</section>
+
+<section class="block" id="aviso">
+  <h2>3 · El aviso de quien tiene cuenta</h2>
+  <div class="np">
+    <span><b>Liomar Rodríguez</b> te invitó a «Equipo QA Pagos» como Test Analyst</span>
+    <span class="new" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn">Rechazar</button><button class="btn primary">Aceptar</button></span>
+  </div>
+  <div class="np"><span>… te invitó a «Equipo QA Pagos»</span><span class="pill ok" style="justify-self:end">Aceptada</span></div>
+  <ul class="note">
+    <li>«Aceptar» une a la persona al workspace con ese rol (sus proyectos llegan con la sincronización). «Rechazar» la descarta. Ninguna de las dos se puede repetir; el aviso pasa a decir «Aceptada» o «Rechazada» en todos sus equipos.</li>
+    <li>Solo la persona invitada puede aceptarla o rechazarla. Si ya caducó o se revocó, lo dice y no hace nada.</li>
+  </ul>
+</section>
+
+<section class="block" id="lista">
+  <h2>4 · «Invitaciones» en Miembros y roles</h2>
+  <div class="frame scroll"><table>
+    <thead><tr><th>Para quién</th><th>Rol</th><th>Caduca</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+      <tr><td>Ana Pérez <span class="pill ok new">En Pharos</span></td><td>Test Analyst</td><td>5 dic 2026</td><td><span class="pill warn">Pendiente</span></td><td><button class="btn">Revocar</button></td></tr>
+      <tr><td>luis@externo.com</td><td>Test Analyst</td><td>5 dic 2026</td><td><span class="pill warn">Pendiente</span></td><td><button class="btn">Revocar</button></td></tr>
+      <tr><td>Jordana Ruiz <span class="pill ok">En Pharos</span></td><td>Viewer</td><td>1 dic 2026</td><td><span class="pill err new">Rechazada</span></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="note"><li>Nuevo estado «Rechazada». Una aceptada desaparece de aquí porque ya está en «Miembros».</li></ul>
+</section>
+</main>
+
+</body></html>

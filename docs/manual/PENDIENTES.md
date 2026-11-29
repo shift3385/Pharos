@@ -51,15 +51,16 @@ resultado es el 20 y el 21.
 
 ## Pendientes
 
-Manual actual: **0.6.0-beta.2**, generado el 21 de noviembre de 2026.
+Manual actual: **0.6.0-beta.2**, generado el 22 de noviembre de 2026 (capítulos 20 y 21; el resto, del 21 de noviembre).
 
 | Cambio | Qué cambió | Capítulo | Dependen de él (`manual:impact`) | Qué falta en el manual | Probado en la app |
 | --- | --- | --- | --- | --- | --- |
-| FIX-55 ([PR #176](https://github.com/shift3385/Pharos/pull/176)) | «Eliminar workspace» al final de «Miembros y roles», solo para un Test Manager de un workspace compartido. Pide confirmación y solo elimina un workspace sin proyectos | 20, «Trabajo en equipo» | 21, «Integraciones»: usa «Equipo QA». El paso nuevo cancela el borrado, así que «Equipo QA» sigue existiendo y el 21 no cambia; basta con volver a recorrerlo | El texto ya está: el rol Test Manager, «Si algo no sale» y «Consejos». Falta recorrer los tours 20 y 21, tomar la captura del paso nuevo `eliminar-workspace` y regenerar el capítulo 20 | En la web, sí (2026-11-22). En el escritorio, no: falta comprobar que la copia del equipo se borra sin el aviso «Ya no eres miembro» |
 | FIX-54 ([PR #175](https://github.com/shift3385/Pharos/pull/175)) | El servidor crea su base de datos si no existe y, si no puede, dice cómo crearla a mano | — | — | Manual: nada. Es la instalación del servidor; está en README.md | Sí, contra el Postgres local (2026-11-21) |
 | FIX-53 (en `local/app-completa`, sin PR) | Desinstalar con «eliminar los datos de la aplicación» lo elimina todo (sesión, claves de Windows, datos), con confirmación | 19, «Si algo sale mal»; 15, «Consejos» | Ninguno: nadie usa datos del 15 ni del 19 | Añadir que, para empezar de cero en un equipo, se desinstala con esa casilla marcada, y que el desinstalador que corre es el de la versión instalada: el arreglo vale desde la versión que lo lleva. La guía de la beta ya lo cubre | Pendiente: ROADMAP dice «probar el instalador a mano» |
 | NC-191 (rama `fix/nc-191-descarga-codigos`) | «Descargar .txt» de los códigos de recuperación avisa «Guardado en …» con la ruta del archivo | 1, «Acceso y cuenta»: los pasos de los códigos al registrarse y al generar otros en «Mi perfil» | Ninguno: el aviso no cambia datos que usen otros capítulos, aunque `manual:impact -- 1` los lista todos | Opcional: en el pie del paso «Guardar los códigos de recuperación», decir que Pharos avisa de dónde guardó el .txt. La captura no cambia: el tour no pulsa «Descargar .txt» | Test de componente, sí. En la app, no todavía |
 
 ## Ya en el manual
 
-Ninguna entrada todavía.
+| Cambio | Capítulos actualizados | Manual | Notas |
+| --- | --- | --- | --- |
+| FIX-55, «Eliminar workspace» | 20 (paso nuevo 20.24, «Eliminar un workspace compartido», con su captura; texto del rol Test Manager, «Si algo no sale» y «Consejos»). 21 recorrido de nuevo: no cambió su texto, solo capturas con códigos y fechas de esta ejecución | 0.6.0-beta.2, regenerado el 22 de noviembre de 2026 | Los tours 20 y 21 pasaron en la app de escritorio (38 pasos). Las fechas de esos capítulos son las de la ejecución (22 nov). Falta probar a mano en el escritorio el borrado completo: la copia del equipo se borra sin el aviso «Ya no eres miembro» |

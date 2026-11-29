@@ -43,6 +43,8 @@ export function SyncStatusProvider({ children }: { children: ReactNode }) {
   // One sync at a time (NC-025): a tick, a reconnect or the button while
   // another one runs does nothing.
   const busy = useRef(false);
+  // The sync in flight, for `syncNow` to wait for.
+  const running = useRef<Promise<void> | null>(null);
   // Bumped when a sync ends: the next automatic one is N minutes after the
   // last sync of any kind (manual, reconnect, sign-in) — NC-025.
   const [lastSync, setLastSync] = useState(0);
@@ -160,21 +162,57 @@ export function SyncStatusProvider({ children }: { children: ReactNode }) {
    *  changes. On the web a failed push stays in the outbox and is retried. */
   async function autoSync() {
     if (busy.current || !navigator.onLine || !authedRef.current) return;
+    await exclusive(async () => {
+      try {
+        await syncAny();
+        failures.clear("auto");
+        await purge();
+      } catch (e) {
+        // Offline or transient: the indicator stays as-is.
+        failures.report(e, "auto");
+      }
+    });
+    await refresh();
+  }
+
+  /** Runs one sync as the only one (`busy`), and lets `syncNow` wait for it. */
+  async function exclusive(body: () => Promise<void>) {
     busy.current = true;
     setSyncing(true);
+    const run = (async () => {
+      try {
+        await body();
+      } finally {
+        busy.current = false;
+        setSyncing(false);
+        setLastSync((n) => n + 1);
+      }
+    })();
+    running.current = run;
     try {
-      await syncAny();
-      failures.clear("auto");
-      await purge();
-    } catch (e) {
-      // Offline or transient: the indicator stays as-is.
-      failures.report(e, "auto");
+      await run;
     } finally {
-      busy.current = false;
-      setSyncing(false);
-      setLastSync((n) => n + 1);
+      if (running.current === run) running.current = null;
     }
+  }
+
+  /** A sync a screen waits for (NC-13: a project must be on the server
+   *  before it can be moved): after the one in flight, if any, its own,
+   *  without a toast. True when it went through. */
+  async function syncNow(): Promise<boolean> {
+    while (running.current) await running.current.catch(() => {});
+    let ok = false;
+    await exclusive(async () => {
+      try {
+        await syncAny();
+        await purge();
+        ok = true;
+      } catch (e) {
+        logSyncFailure(e, "manual");
+      }
+    });
     await refresh();
+    return ok;
   }
 
   // The periodic sync (NC-025): every `minutes` while it is on and the user
@@ -210,24 +248,23 @@ export function SyncStatusProvider({ children }: { children: ReactNode }) {
 
   async function runSync() {
     if (busy.current) return;
-    busy.current = true;
-    setSyncing(true);
     try {
-      const { pushed, pulled, conflicts: found } = await syncAny();
-      await purge();
-      toast(
-        found > 0
-          ? t("sync.conflictToast", { count: found })
-          : t("sync.doneToast", { pushed, pulled }),
-      );
-    } catch (e) {
-      // The toast tells the user; the log keeps the cause for diagnosis.
-      logSyncFailure(e, "manual");
-      toast(failure(e));
+      await exclusive(async () => {
+        try {
+          const { pushed, pulled, conflicts: found } = await syncAny();
+          await purge();
+          toast(
+            found > 0
+              ? t("sync.conflictToast", { count: found })
+              : t("sync.doneToast", { pushed, pulled }),
+          );
+        } catch (e) {
+          // The toast tells the user; the log keeps the cause for diagnosis.
+          logSyncFailure(e, "manual");
+          toast(failure(e));
+        }
+      });
     } finally {
-      busy.current = false;
-      setSyncing(false);
-      setLastSync((n) => n + 1);
       await refresh();
     }
   }
@@ -241,6 +278,7 @@ export function SyncStatusProvider({ children }: { children: ReactNode }) {
     pending,
     syncing,
     runSync: () => void runSync(),
+    syncNow,
     openConflicts: () => setPanelOpen(true),
   };
   return (

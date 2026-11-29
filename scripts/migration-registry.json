@@ -21,7 +21,10 @@
   },
   "server": {
     "dir": "server/migrations",
-    "reserved": {},
+    "reserved": {
+      "0032": "NC track nc-seguridad (FIX-56, PR #182): auth back-off and tokens without expiry",
+      "0033": "NC track nc-workspaces, if it needs one; 0034 is FIX-59 (invitations to people)"
+    },
     "retired": {
       "0011": "E4 step 9 spare, never used: imports are documents of the step 4 entities",
       "0012": "E5 step 7 (EJE-02) spare, never used: no server change",

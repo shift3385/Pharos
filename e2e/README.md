@@ -115,7 +115,7 @@ parts.
 
 - **Liomar** (`liomar.qa@pharos.test`): the app's account in every chapter.
 - **Jorge L. Meneses Yero** (`jorge.meneses@pharos.test`): only through the
-  API (`people.ts`: `registerJorge`, `jorgeAcceptsInvitation`,
+  API (`people.ts`: `registerJorge`, `jorgeAcceptsFromNotice`, `jorgeAcceptsInvitation`,
   `jorgeApprovesCase`…), never signed in to the app. His case reviews also
   send the notification his own Pharos would send (the server does not
   notify a case review by itself), so Liomar's bell shows them. He appears

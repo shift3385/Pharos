@@ -11,7 +11,8 @@ export const meSchema = z
       name: z.string(),
       prefix: z.string(),
       scopes: z.array(z.enum(API_SCOPES)),
-      expiresAt: z.string(),
+      /** Null: a personal token without expiry. */
+      expiresAt: z.string().nullable(),
       workspaceId: z.uuid().nullable(),
       projectId: z.string().nullable(),
     }),

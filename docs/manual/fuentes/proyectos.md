@@ -23,8 +23,17 @@ día.
 
 «Proyectos» lista los proyectos del **workspace** elegido en el selector de la
 parte de arriba del menú lateral (capítulo 2). En «Personal», tu espacio
-propio, están los tuyos. Un proyecto se comparte con tu equipo llevándolo a un
-workspace compartido con «Compartir con un workspace…» (capítulo 20).
+propio, están los tuyos.
+
+«Nuevo proyecto» crea el proyecto en el workspace elegido. Con un workspace
+compartido elegido, el asistente dice «Se creará en «…».» y todos sus
+miembros lo ven, cada uno con su rol. Para crear proyectos en un workspace
+compartido hay que ser su Test Manager. También funciona sin conexión: el
+proyecto llega al servidor en la siguiente sincronización.
+
+Un proyecto de «Personal» se comparte con tu equipo llevándolo a un workspace
+compartido con «Compartir con un workspace…». Está en su menú «⋯» de la lista
+y en «Ajustes» del proyecto, en la tarjeta «Workspace» (capítulo 20).
 
 En este manual, Liomar crea dos proyectos:
 
@@ -78,6 +87,17 @@ En este manual, Liomar crea dos proyectos:
 - **«Sí, eliminar todo» no se activa.** Escribe exactamente la palabra que
   pide el diálogo: el prefijo del proyecto sin su separador (por ejemplo, `PH`)
   o, si no tiene prefijo, su nombre.
+- **«Nuevo proyecto» está desactivado.** Estás en un workspace compartido en
+  el que no eres Test Manager: debajo del botón se dice tu rol. Pide a un
+  Test Manager que cree el proyecto, o créalo en «Personal» y compártelo
+  después con «Compartir con un workspace…».
+- **Creé un proyecto y no lo ve mi equipo.** Se creó en «Personal», que solo
+  ves tú. Llévalo al workspace del equipo con «Compartir con un
+  workspace…», desde su «⋯» o desde «Ajustes» del proyecto.
+- **«… aún no está en el servidor: enviándolo para moverlo…».** El proyecto se
+  creó en este equipo y no se había sincronizado. Pharos lo envía y lo mueve
+  sin que tengas que hacer nada. Si dice que no se pudo enviar, comprueba la
+  conexión y vuelve a pulsar «Mover y compartir».
 - **No veo un proyecto que sí existe.** Está en otro workspace: cámbialo en el
   selector de la parte de arriba del menú lateral.
 - **Eliminé un proyecto por error.** En la app de escritorio está en la

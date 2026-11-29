@@ -1365,7 +1365,10 @@ through `src-tauri/src/journal.rs`:
     that are not obsolete.
 - WCAG 2.1 AA by tokens (ADR-0027): semantic hues fill and border; text uses
   their `--color-*-text` tone. Field boundaries use `--color-border-input`
-  (≥ 3:1). Focus is `--color-focus` (navy on light, amber
+  (≥ 3:1). The «Otro» result (skipped and imported non-standard statuses)
+  is `--color-status-other`, a violet apart from the success, error and
+  warning hues and from the grey of «No ejecutado» (≥ 3:1 on every surface,
+  NC-7). Focus is `--color-focus` (navy on light, amber
   on dark and on the navy sidebar). `src/shared/theme/contrast.test.ts` reads
   `tokens.css` and fails the build if a text/background pair drops under
   4.5:1 or the focus under 3:1, in either theme.
@@ -1656,7 +1659,16 @@ development and tests; compiled with `tsc` to `dist/` for production by
 either a native service or the `db` container of the root `docker-compose.yml`
 (`postgres:15-alpine`). Layered per domain module (routes → service/merge →
 repository), with a minimal forward-only SQL migration runner (`db/migrate.ts` +
-`migrations/`) that the server also runs on start. A migration may have a
+`migrations/`) that the server also runs on start. Before it, `db/ensureDatabase.ts`
+(FIX-54) creates the database of `DATABASE_URL` when Postgres answers that it
+does not exist (`3D000`): `CREATE DATABASE` from the `postgres` maintenance
+database (then `template1`) with the same account, logging that it did. Other
+connection errors pass through unchanged. When it cannot create it (no
+`CREATEDB` right, no maintenance database), start-up and `npm run migrate`
+stop with a `DatabaseSetupError` that prints the `psql` command (as
+`postgres`, `OWNER` the account of the URL) and the pgAdmin steps. A
+mistyped database name in `DATABASE_URL` therefore gives an empty server
+named in the log, not an error. A migration may have a
 TypeScript data step (`DATA_STEPS` in `migrate.ts`, the twin of the desktop's
 `RUST_STEPS`), run right after its SQL in the same transaction: if it throws,
 the SQL is rolled back and the migration is not recorded. The first is
@@ -1671,7 +1683,9 @@ core Postgres lacks). Modules:
   `automation_engineer`, `product_owner`, `viewer`); what each may do is the
   capability matrix `src/shared/contracts/workspace-roles.json`, mirrored by
   `roles.ts` (a test holds them equal). Routes: `GET/POST /workspaces`,
-  `PATCH/DELETE /workspaces/:id`, invitations
+  `PATCH/DELETE /workspaces/:id` (delete: a Test Manager, a `shared`
+  workspace without live projects, else `409 workspace_not_empty`; the app's
+  «Eliminar workspace» in «Miembros y roles», FIX-55), invitations
   (`POST/GET /workspaces/:id/invitations`, `DELETE …/:invitation`,
   `POST /invitations/preview` and `/accept`: one-time `PHX-…` codes of 128
   bits, only their SHA-256 stored), members (`PATCH/DELETE
@@ -1698,7 +1712,11 @@ core Postgres lacks). Modules:
   Storage and life:
   - Table `api_tokens` (migration 0029), holding only the SHA-256 of the
     token. The token is shown once.
-  - Expiry is mandatory and at most a year away.
+  - Expiry is at most a year away and mandatory for project tokens. A
+    personal token may have none («Sin caducidad», `expires_at` NULL,
+    migration 0032; ADR-0052 amendment A): the dialog warns, the lists say
+    «Sin caducidad», and every "live token" query reads
+    `expires_at IS NULL OR expires_at > now()`.
   - Rotation can keep the old secret working for up to 24 h.
   - Another Test Manager can reassign a token to themselves.
 
@@ -1789,6 +1807,23 @@ core Postgres lacks). Modules:
   a removal become notifications inside the same transaction. Isolation has no
   RLS: every query names the workspace, and a test scans the server's SQL
   for any that does not.
+- (`workspaces`, invitations to people: NC-11, NC-12, FIX-59, ADR-0042
+  amendment) `invitees.ts` adds three things to the service. The first is
+  `GET /workspaces/:id/invitees?q=` for «Nombre o correo». It is for
+  `members.manage` only, needs 3 characters or more, returns at most 5
+  active non-members (by name, or by the start of the e-mail) and is limited
+  to 30 per minute per account (`INVITEE_SEARCH_RATE`). The second is
+  `POST /workspaces/:id/invitations/batch` (up to 20 people, one role): an
+  account gets an invitation tied to it, with no code (`invitee_id`, null
+  `token_hash`, migration 0034), and anyone else gets their own code. The
+  third is `POST /invitations/:id/accept` and `/decline`, for the invitee
+  only (anyone else gets the same 410 `invitation_invalid`). The
+  `invitationSettled` hook writes `data.status` into the invitee's
+  `invitation.received` and moves its `seq`; the desktop's
+  `notifications_apply_pull` now refreshes a known row's `data` too. On the client, `InviteDialog`
+  and `PeopleField` (chips, a 300 ms debounce, a listbox, a «Copiar» per
+  code) show this, and `NotificationsPanel` answers with «Aceptar» or
+  «Rechazar» through the module's `answerInvitation`.
 - `sync` — per-workspace document store for the oplog: `POST /sync/push` (one
   batch of up to 500 deltas; last-write-wins by HLC; rejects a desktop delta
   whose base revision the server no longer holds and returns its own version as
@@ -1858,7 +1893,9 @@ core Postgres lacks). Modules:
   and then daily (`server.ts`) the payload of those older than
   `SYNC_TOMBSTONE_DAYS` is cleared (SYNC-06). See `src/modules/sync-offline/README.md`.
 - `domain` — the web's domain API (BASE-10, ADR-0004): `/api/projects`,
-  `/api/test-plans`, `/api/test-cases`, `/api/requirements` (+ `/import`),
+  `/api/test-plans`, `/api/test-cases`, `/api/requirements` (+ `/import`;
+  `POST /api/projects` takes an optional `workspaceId`, NC-13, checked
+  with `project.manage` there; absent, the personal workspace),
   `/api/planner-cards` (+ `/reorder`; a `defect` card is refused with
   `defect_moved`), `/api/custom-fields` (+ `/reorder`, `/copy`,
   `/:id/archive`; FLD-01), `/api/configurations` and `/api/cycles` (items,
@@ -1902,8 +1939,17 @@ Hardening (BASE-06): `config/env.ts` validates the environment at start-up.
 In production it refuses a default/short JWT secret and `CORS_ORIGIN=*`.
 `app.ts` sets per-route policies in one `onRoute` hook:
 
-- a per-IP attempt limit on `/auth/login` and `/auth/register`
-  (`@fastify/rate-limit`, 429 `rate_limited`);
+- a per-IP attempt limit on `/auth/login`, `/auth/register` and the
+  account recovery routes (`@fastify/rate-limit`, 429 `rate_limited`);
+- a progressive wait after consecutive failures on `/auth/login`,
+  `/auth/recover` and `/auth/reset/check|confirm` (NC-4, ADR-0045
+  amendment C; `modules/auth/throttle.ts`, table `auth_throttle`, migration
+  0032). Per account (SHA-256 of the typed email, known or not) and per IP:
+  3 failures wait 30 s, 6 one minute, 9 three, 12 five, 15+ fifteen (the
+  cap). A success clears it, a day without failures too; never a permanent
+  lock. `AUTH_BACKOFF` turns it off (only the test suite does);
+- every 429 `rate_limited` carries `retryAfterSeconds` and `Retry-After`,
+  and the sign-in and recovery screens say how long to wait;
 - body limits of 1 MiB in general and 8 MiB on `/sync/*` and `/api/*` (413
   `payload_too_large`).
 
@@ -2336,6 +2382,14 @@ fields (`created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`,
   - `workspaces_apply` moves the account's rows from the local workspace
     to the personal one (backup `pharos.db.bak-<version>-workspaces`
     first), on every sync.
+  - A new project goes to the workspace chosen in the sidebar (NC-13,
+    ADR-0042 «Enmienda NC-13»): `ProjectInput.workspaceId` names a shared
+    workspace, `workspace_for_new_project` stamps it if the mirrored role
+    has `project.manage` (else `forbidden:project.manage`), and the remap
+    never touches it because it only moves rows of the local workspace.
+    Personal (or none) keeps the local path. It works offline: the push
+    later goes to that workspace, and a role lost meanwhile ends in
+    `sync_rejections`.
   - Pulls are per workspace, with one cursor each
     (`cursor:<user>:<workspace>`). A move tombstone deletes nothing, and a
     project that arrives in another workspace takes its rows along
@@ -2351,8 +2405,13 @@ fields (`created_by`, `updated_by`, `created_at`, `updated_at`, `deleted_at`,
     `WorkspaceSwitcher`, `/workspaces/members` and `/workspaces/join`,
     the create, invite and share-project dialogs, and the shell notices
     («Solo lectura» for a Viewer, the lost-workspace card). «Proyectos»
-    filters by the workspace in use. The conflict panel lists the open
-    refusals (`RejectedList`).
+    filters by the workspace in use; its «Nuevo proyecto» creates there,
+    and in a shared workspace without `project.manage` it is disabled with
+    the reason shown under it (NC-13). «Compartir con un workspace…» is in
+    a personal project's «⋯» and in its «Ajustes» («Workspace» card); a
+    project the server does not have yet is synced first
+    (`useSyncStatus().syncNow`) and the move retried once. The conflict
+    panel lists the open refusals (`RejectedList`).
 - **Attachments and templates in sync (SYNC-04b, ADR-0042 §7, «Implementación
   de SYNC-04b»):** `src-tauri/src/blob_sync.rs` and local migration 0046.
   - `attachment` and `template` are LWW (`oplog::SYNCED`), held back until

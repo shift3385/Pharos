@@ -1,6 +1,6 @@
 {
   "version": "0.6.0-beta.2",
-  "date": "2026-11-21",
+  "date": "2026-11-22",
   "steps": [
     {
       "chapter": "preparacion",
@@ -539,7 +539,7 @@
       "n": 17,
       "id": "perfil-guardar",
       "title": "Cambiar el alias y el nombre",
-      "caption": "Corrige lo que haga falta y pulsa «Guardar» (o Intro). En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil y su número de revisión, que sube con cada cambio. Los cambios llegan a tus otros equipos con la siguiente sincronización.",
+      "caption": "Corrige lo que haga falta y pulsa «Guardar» (o Intro); el botón solo se activa cuando hay algún cambio. En este ejemplo, Liomar escribió su apellido sin tilde al registrarse y lo corrige: «Rodríguez». Junto al botón aparece «Guardado» (si cambias el alias, el avatar y el pie del menú lateral lo muestran al momento) y, debajo, cuándo se creó y se actualizó tu perfil. Los cambios llegan a tus otros equipos con la siguiente sincronización.",
       "covers": [
         "action:profile-save"
       ],
@@ -8737,7 +8737,7 @@
       "n": 5,
       "id": "invitar",
       "title": "Invitar a un compañero",
-      "caption": "«Invitar» crea una invitación de un solo uso: eliges el rol con el que entrará la persona (debajo, qué puede hacer con él), una nota para acordarte de para quién es, que no se envía, y cuándo caduca (1, 7 o 30 días). Liomar invita a Jorge como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
+      "caption": "«Invitar» invita a una o varias personas con el mismo rol (debajo, qué puede hacer con él) y cuándo caduca la invitación (1, 7 o 30 días). En «Nombre o correo», a partir de tres letras, Pharos sugiere las cuentas de este servidor que aún no son miembros; para quien no tiene cuenta, escribe su correo o su nombre y pulsa Intro. Liomar escribe «Jorge», lo elige en la lista y lo invita como Test Analyst, el rol más bajo que puede escribir, revisar y aprobar casos.",
       "covers": [
         "dialogs:src/modules/workspaces/ui/InviteDialog.tsx"
       ],
@@ -8752,8 +8752,8 @@
       "chapter": "equipo",
       "n": 6,
       "id": "invitacion-creada",
-      "title": "El código, una sola vez",
-      "caption": "«Crear invitación» muestra el código y, debajo, la dirección del servidor del equipo: la misma con la que Liomar se conecta, a la que Jorge debe poder llegar desde su ordenador. Pharos no envía correos: «Copiar texto de invitación» copia un mensaje con el workspace, el servidor y el código, para que se lo mandes por el canal que uséis. El código solo se ve ahora; si se pierde, revoca la invitación y crea otra. En este manual, el código y la dirección van difuminados.",
+      "title": "La invitación, en Pharos",
+      "caption": "«Invitar a 1 persona» crea la invitación. Como Jorge tiene cuenta en este servidor, la suya va a su nombre y no lleva código: le llega un aviso en Pharos con «Aceptar» y «Rechazar», y solo él puede responderlo. A quien no tiene cuenta le toca su propio código de un solo uso, con la dirección del servidor y un «Copiar» que copia el texto con el workspace, el servidor y el código, para mandárselo por el canal que uséis. Pharos no envía correos, y los códigos solo se ven ahora.",
       "covers": [
         "dialogs:src/modules/workspaces/ui/InviteDialog.tsx"
       ],
@@ -8788,7 +8788,7 @@
       "n": 7,
       "id": "unirse",
       "title": "Unirse con un código",
-      "caption": "Así se une quien recibe la invitación: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge ya lo ha hecho desde la web; aquí se ve la página, vacía, en el Pharos de Liomar.",
+      "caption": "Así se une quien recibió un código, porque no tenía cuenta en el servidor: en su Pharos, en el selector de workspace, «Unirse con un código…». Pega el código y pulsa «Comprobar»: Pharos le dice a qué workspace entra, con qué rol y quién le invitó; «Unirme» lo confirma, y los proyectos del workspace llegan a su equipo en la siguiente sincronización. Su workspace «Personal» no cambia. Jorge no lo necesita (aceptó desde su aviso); aquí se ve la página, vacía, en el Pharos de Liomar.",
       "covers": [
         "route:/workspaces/join"
       ],
@@ -8804,7 +8804,7 @@
       "n": 8,
       "id": "miembros",
       "title": "Jorge, en el equipo",
-      "caption": "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar o han caducado: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
+      "caption": "De vuelta en «Miembros y roles», Jorge L. Meneses Yero aparece como Test Analyst, con su correo y el día en que se unió. Su invitación ya no figura en «Invitaciones pendientes», que solo lista las que siguen sin usar, las rechazadas y las caducadas: ahora dice «No hay invitaciones pendientes.». Como Test Manager, Liomar puede cambiar el rol de cada miembro en la columna «Rol» o quitarlo del workspace; el workspace nunca se queda sin un Test Manager.",
       "covers": [],
       "image": "equipo/08-miembros.png",
       "viewport": {
@@ -8815,14 +8815,14 @@
       "focus": {
         "x": 279,
         "y": 226,
-        "w": 1130,
+        "w": 1124,
         "h": 440
       },
       "cuts": [
         {
           "x": 279,
           "y": 226,
-          "w": 1130,
+          "w": 1124,
           "h": 203,
           "r": 6,
           "edge": true,
@@ -8833,7 +8833,7 @@
         {
           "x": 279,
           "y": 562,
-          "w": 1130,
+          "w": 1124,
           "h": 105,
           "r": 6,
           "edge": true,
@@ -9115,14 +9115,14 @@
       "focus": {
         "x": 279,
         "y": 226,
-        "w": 1130,
+        "w": 1124,
         "h": 203
       },
       "cuts": [
         {
           "x": 279,
           "y": 226,
-          "w": 1130,
+          "w": 1124,
           "h": 203,
           "r": 6,
           "edge": true,
@@ -9247,15 +9247,15 @@
       "focus": {
         "x": 304,
         "y": 498,
-        "w": 1074,
-        "h": 464
+        "w": 1080,
+        "h": 343
       },
       "cuts": [
         {
           "x": 286,
-          "y": 438,
-          "w": 1110,
-          "h": 462,
+          "y": 480,
+          "w": 1116,
+          "h": 379,
           "r": 0,
           "edge": false,
           "unit": 0,
@@ -9274,6 +9274,22 @@
         "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx"
       ],
       "image": "equipo/23-quitar-miembro.png",
+      "viewport": {
+        "height": 900,
+        "width": 1440
+      },
+      "status": "passed"
+    },
+    {
+      "chapter": "equipo",
+      "n": 24,
+      "id": "eliminar-workspace",
+      "title": "Eliminar un workspace compartido",
+      "caption": "«Eliminar workspace», al final de «Miembros y roles», solo lo ve un Test Manager de un workspace compartido. Pide confirmación: todos sus miembros dejan de verlo, la copia de cada equipo se borra en su próxima sincronización y sus invitaciones dejan de valer. No se puede deshacer, y Pharos solo lo elimina si ya no tiene proyectos. Aquí Liomar cancela: «Equipo QA» todavía tiene el proyecto «Pharos».",
+      "covers": [
+        "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx"
+      ],
+      "image": "equipo/24-eliminar-workspace.png",
       "viewport": {
         "height": 900,
         "width": 1440
@@ -9431,14 +9447,14 @@
       "status": "passed",
       "focus": {
         "x": 304,
-        "y": 250,
+        "y": 160,
         "w": 1074,
         "h": 312
       },
       "cuts": [
         {
           "x": 304,
-          "y": 250,
+          "y": 160,
           "w": 288,
           "h": 40,
           "r": 6,
@@ -9449,7 +9465,7 @@
         },
         {
           "x": 604,
-          "y": 268,
+          "y": 178,
           "w": 778,
           "h": 298,
           "r": 0,
@@ -9578,7 +9594,7 @@
       "n": 14,
       "id": "tokens-personales",
       "title": "Tokens personales",
-      "caption": "Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.",
+      "caption": "Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. A diferencia de ellos, puede no caducar: «Sin caducidad» lo deja funcionando hasta que lo revoques, y el diálogo avisa del riesgo. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.",
       "covers": [
         "dialogs:src/modules/integrations/ui/PersonalTokensSection.tsx"
       ],

@@ -31,6 +31,13 @@ actual. Pharos lo enseña **una sola vez**, al crearlo; después solo guarda una
 huella. Caduca en el plazo que elijas (como mucho un año) y su dueño recibe un
 aviso 7 días antes.
 
+Un **token personal** puede no caducar: en «Caduca», elige «Sin caducidad».
+Pharos te avisa en el mismo diálogo, porque ese token funciona hasta que lo
+revoques y quien lo consiga podría usarlo como tú sin límite de tiempo. La
+lista lo muestra «Sin caducidad». Úsalo solo si de verdad lo necesitas y
+revócalo en cuanto dejes de usarlo. Los tokens de proyecto, los de CI,
+siempre caducan.
+
 La guía de la API, [api-v1.md](../api-v1.md), explica con ejemplos de
 `curl` cómo subir resultados, leer datos y comprobar la firma de un webhook.
 
@@ -116,7 +123,7 @@ Al guardar, Pharos enseña el secreto de firma (`whsec_…`) una sola vez. El de
 
 ### 21.14. Tokens personales
 
-Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.
+Para tu propia línea de comandos (el CLI `pharos`) usa un token personal: en «Mi perfil», «Tokens personales» › «Nuevo token personal…». Puede servir para todos tus workspaces o solo para uno, con los permisos y la caducidad que elijas, y también se ve una sola vez. Como los de proyecto, actúa en tu nombre y avisa 7 días antes de caducar. A diferencia de ellos, puede no caducar: «Sin caducidad» lo deja funcionando hasta que lo revoques, y el diálogo avisa del riesgo. Debajo, «Usar en el CLI» da el comando `pharos login --server <este servidor>`, con la dirección del servidor de tu equipo (en las capturas, difuminada: es la del servidor de pruebas de este manual), que pide el token y lo guarda en el Administrador de credenciales de Windows: el token nunca va escrito en el comando. «Revocar» lo anula; el administrador del servidor puede revocar todos los de una cuenta si se filtran.
 
 ![Tokens personales](img/integraciones/14-tokens-personales.png)
 

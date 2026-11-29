@@ -207,7 +207,8 @@ export function createDomainService(store: DomainStore) {
           id,
           {
             id,
-            workspaceId: WORKSPACE,
+            // The workspace chosen in the selector (NC-13), else the personal.
+            workspaceId: input.workspaceId ?? WORKSPACE,
             ownerId: userId,
             name: input.name,
             caseIdPrefix: input.caseIdPrefix?.trim() || DEFAULT_PREFIX,
