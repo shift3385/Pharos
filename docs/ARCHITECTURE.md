@@ -1677,7 +1677,9 @@ core Postgres lacks). Modules:
   `automation_engineer`, `product_owner`, `viewer`); what each may do is the
   capability matrix `src/shared/contracts/workspace-roles.json`, mirrored by
   `roles.ts` (a test holds them equal). Routes: `GET/POST /workspaces`,
-  `PATCH/DELETE /workspaces/:id`, invitations
+  `PATCH/DELETE /workspaces/:id` (delete: a Test Manager, a `shared`
+  workspace without live projects, else `409 workspace_not_empty`; the app's
+  «Eliminar workspace» in «Miembros y roles», FIX-55), invitations
   (`POST/GET /workspaces/:id/invitations`, `DELETE …/:invitation`,
   `POST /invitations/preview` and `/accept`: one-time `PHX-…` codes of 128
   bits, only their SHA-256 stored), members (`PATCH/DELETE
