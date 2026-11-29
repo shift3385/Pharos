@@ -330,7 +330,13 @@ chapter("inicio", () => {
     covers: ["dialogs:src/app/dashboard/DashboardPage.tsx"],
     focus: '[role="alertdialog"]',
     run: async () => {
-      await focusGadget("kpiPending");
+      // A change to discard: hiding and showing a gadget again leaves the
+      // board as it was, so move «Proyectos abiertos» one column first.
+      await focusGadget("kpiProjects");
+      await browser.keys("ArrowRight");
+      await expect(byTestId("home-board-live")).toHaveText(
+        expect.stringContaining(`${es.dashboard.kpi.projects}: columna 7, fila 1, 6×4`),
+      );
       await browser.keys("Escape");
       await expect($('[role="alertdialog"]')).toBeDisplayed();
     },
