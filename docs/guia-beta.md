@@ -185,6 +185,16 @@ seguir.
       Pharos desaparece del menú Inicio y anota si la carpeta de datos
       `%APPDATA%\com.pharos.desktop` se conserva.
 - [ ] Volver a instalar: los proyectos siguen ahí.
+- [ ] Desinstalar otra vez marcando «Delete the application data»: el
+      desinstalador pide confirmación y, tras aceptar, no quedan
+      `%APPDATA%\com.pharos.desktop`, `%LOCALAPPDATA%\com.pharos.desktop` ni
+      entradas `*.pharos` o `*.pharos-ai` en el Administrador de credenciales
+      de Windows. Al volver a instalar, la app pide iniciar sesión y empieza
+      sin datos locales (FIX-53).
+- [ ] Instalar encima de una versión que ya lleve FIX-53 eligiendo
+      desinstalar antes y marcando la casilla: el aviso dice que los datos
+      existentes no se conservarán; con «No» vuelve al instalador sin tocar
+      nada.
 
 ### 4.2 Actualizar desde una versión anterior (si la tenías)
 
