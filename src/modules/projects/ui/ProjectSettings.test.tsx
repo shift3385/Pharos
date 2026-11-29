@@ -11,6 +11,7 @@ import { projectApi } from "../api/projectApi";
 import { deleteConfirmWord } from "../model/projectTable";
 import type { Project } from "../model/types";
 import { ProjectSettings } from "./ProjectSettings";
+import { WorkspaceContext, type Workspace, type WorkspaceContextValue } from "@modules/workspaces";
 
 vi.mock("@modules/test-cases", () => ({ projectCaseCount: async () => 240 }));
 vi.mock("@modules/test-plan", () => ({ projectHasPlan: async () => true }));
@@ -165,5 +166,45 @@ describe("Ajustes del proyecto (SPEC §6/§8)", () => {
   it("the word to type is the prefix without its separator, or the name without a prefix", () => {
     expect(deleteConfirmWord({ name: "X", caseIdPrefix: "ATS_" })).toBe("ATS");
     expect(deleteConfirmWord({ name: " Mi proyecto ", caseIdPrefix: "" })).toBe("Mi proyecto");
+  });
+});
+
+describe("«Workspace» card (NC-13)", () => {
+  const PERSONAL: Workspace = { id: "ws-p", name: "Personal", kind: "personal", role: "test_manager", members: [] };
+  const TEAM: Workspace = { id: "ws-t", name: "Pharos", kind: "shared", role: "test_manager", members: [] };
+
+  function renderWith(workspaces: Workspace[], project = PROJECT) {
+    const value: WorkspaceContextValue = {
+      available: workspaces.length > 0,
+      workspaces,
+      current: workspaces[0] ?? null,
+      setCurrent: () => {},
+      role: "test_manager",
+      can: () => true,
+      reload: async () => {},
+    };
+    return renderWithProviders(
+      <WorkspaceContext.Provider value={value}>
+        <ProjectSettings project={project} onSaved={() => {}} />
+      </WorkspaceContext.Provider>,
+    );
+  }
+
+  it("a personal project offers to share it, and the dialog opens from here", async () => {
+    renderWith([PERSONAL, TEAM], { ...PROJECT, workspaceId: "ws-p" });
+    expect(screen.getByTestId("project-workspace")).toHaveTextContent("Este proyecto está en tu workspace Personal");
+    await userEvent.click(screen.getByTestId("settings-share"));
+    expect(screen.getByRole("dialog", { name: "Compartir «Portal Clientes v3»" })).toBeInTheDocument();
+  });
+
+  it("a shared project says where it is and offers no move", () => {
+    renderWith([PERSONAL, TEAM], { ...PROJECT, workspaceId: "ws-t" });
+    expect(screen.getByTestId("project-workspace")).toHaveTextContent("Este proyecto está en «Pharos».");
+    expect(screen.queryByTestId("settings-share")).toBeNull();
+  });
+
+  it("is not shown without workspaces", () => {
+    renderWith([]);
+    expect(screen.queryByTestId("project-workspace")).toBeNull();
   });
 });

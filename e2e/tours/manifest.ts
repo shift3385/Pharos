@@ -687,7 +687,7 @@ export const INVENTORY: Item[] = [
   I("equipo", "dialog", "dialogs:src/modules/workspaces/ui/CreateWorkspaceDialog.tsx", "Crear workspace"),
   I("equipo", "dialog", "dialogs:src/modules/workspaces/ui/InviteDialog.tsx", "Invitar a un workspace (código de un solo uso)"),
   I("equipo", "dialog", "dialogs:src/modules/workspaces/ui/ShareProjectDialog.tsx", "Compartir un proyecto con un workspace"),
-  I("equipo", "dialog", "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx", "Quitar a un miembro o salir de un workspace"),
+  I("equipo", "dialog", "dialogs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx", "Quitar a un miembro, salir de un workspace o eliminarlo"),
   // INT-02 (ADR-0052): API tokens. The manual chapter «Integraciones» comes
   // with track A's A4, together with the upload and its curl examples.
   I("integraciones", "tab", "tabs:src/modules/workspaces/ui/WorkspaceMembersPage.tsx", "Pestañas del workspace (Miembros / Integraciones)"),

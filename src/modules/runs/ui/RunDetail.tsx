@@ -516,7 +516,7 @@ export function RunDetail({
               <span className="ex-progress__seg" data-tone="warning" style={{ width: `${share(c.blocked)}%` }} />
               <span
                 className="ex-progress__seg"
-                data-tone="neutral"
+                data-tone="other"
                 style={{ width: `${share(c.skipped + c.other)}%` }}
               />
             </span>

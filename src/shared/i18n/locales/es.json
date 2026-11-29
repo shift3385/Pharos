@@ -1595,6 +1595,8 @@
     "title": "Proyectos",
     "subtitle": "Cada proyecto es una carpeta con su plan de pruebas y sus casos.",
     "new": "Nuevo proyecto",
+    "newIn": "Se creará en «{{workspace}}».",
+    "newForbidden": "No puedes crear proyectos en «{{workspace}}»: tu rol allí es {{role}}. Pide a un Test Manager que lo cree, o crea uno en Personal y compártelo después.",
     "exportAll": "Exportar todo",
     "exporting": "Exportando…",
     "exportProject": "Exportar proyecto (ZIP)",
@@ -1697,6 +1699,9 @@
       "general": "General",
       "generalDesc": "Nombre y numeración de los casos de prueba.",
       "exportDesc": "Plan de pruebas en PDF, casos en .xlsx y .feature y la matriz de trazabilidad.",
+      "workspace": "Workspace",
+      "workspaceIn": "Este proyecto está en «{{workspace}}».",
+      "workspacePersonal": "Este proyecto está en tu workspace Personal: solo lo ves tú. Compártelo para que lo vea tu equipo.",
       "exportZip": "Exportar ZIP",
       "lossLabel": "Se eliminará",
       "lossPlans_one": "1 plan",
@@ -1836,7 +1841,6 @@
     "auditTitle": "Auditoría",
     "createdAt": "Creado",
     "updatedAt": "Actualizado",
-    "revision": "Revisión",
     "preferences": "Preferencias",
     "language": "Idioma",
     "theme": "Tema",
@@ -5506,6 +5510,15 @@
       "disabled": "Desactivada",
       "disabledHint": "Un administrador del servidor desactivó esta cuenta: no puede entrar ni sincronizar, y no cuenta como miembro activo."
     },
+    "delete": {
+      "title": "Eliminar workspace",
+      "hint": "Lo elimina para todos sus miembros y sus invitaciones dejan de valer. Solo se puede si ya no tiene proyectos: muévelos a otro workspace o elimínalos antes.",
+      "action": "Eliminar workspace",
+      "confirmTitle": "¿Eliminar «{{workspace}}»?",
+      "confirm": "Todos sus miembros, tú también, dejarán de verlo. La copia de cada equipo se borrará en su próxima sincronización. No se puede deshacer.",
+      "confirmLabel": "Eliminar",
+      "done": "Workspace «{{workspace}}» eliminado"
+    },
     "invite": {
       "title": "Invitar a {{name}}",
       "role": "Rol",
@@ -5548,7 +5561,8 @@
       "submit": "Mover y compartir",
       "done": "«{{name}}» está ahora en «{{workspace}}»",
       "notManager": "eres {{role}}",
-      "notSynced": "«{{name}}» todavía no está en el servidor: Pharos lo está enviando ahora. Vuelve a pulsar «Mover y compartir» en unos segundos."
+      "sending": "«{{name}}» aún no está en el servidor: enviándolo para moverlo…",
+      "notSynced": "«{{name}}» todavía no está en el servidor y no se pudo enviar ahora. Comprueba la conexión y vuelve a pulsar «Mover y compartir»."
     },
     "readOnly": "Solo lectura. Tu rol en «{{name}}» es {{role}}: puedes ver y exportar, pero no cambiar nada.",
     "revoked": {
@@ -5570,7 +5584,8 @@
       "lastManager": "El workspace necesita otro Test Manager antes.",
       "personal": "Un workspace personal no tiene otros miembros.",
       "offline": "Necesitas conexión con el servidor para esto.",
-      "generic": "No se pudo completar. Inténtalo de nuevo."
+      "generic": "No se pudo completar. Inténtalo de nuevo.",
+      "notEmpty": "Este workspace todavía tiene proyectos. Muévelos a otro workspace o elimínalos antes."
     },
     "rules": {
       "title": "Reglas",

@@ -688,3 +688,106 @@ fn a_moved_project_takes_its_unsent_changes_along() {
         "{stamped:?}"
     );
 }
+
+/// A project created with a workspace chosen (NC-13).
+fn project_in(c: &Connection, owner: &str, workspace: &str) -> Result<String, String> {
+    crate::db::in_tx(c, |c| {
+        crate::project::insert_project(
+            c,
+            &serde_json::from_value(
+                json!({ "name": "Equipo", "ownerId": owner, "workspaceId": workspace }),
+            )
+            .unwrap(),
+        )
+    })
+}
+
+#[test]
+fn a_project_created_in_a_shared_workspace_stays_there_and_is_pushed_there() {
+    let c = conn();
+    two_workspaces(&c);
+    let p = project_in(&c, ANA, SHARED).unwrap();
+    let k = case(&c, &p, ANA).unwrap();
+    assert_eq!(ws_of(&c, "projects", &p), SHARED);
+    assert_eq!(
+        ws_of(&c, "test_cases", &k),
+        SHARED,
+        "rows under it inherit it"
+    );
+    // The next sync's remap only moves the local workspace's rows.
+    let applied = apply(
+        &c,
+        ANA,
+        &[
+            ws(PERSONAL, "personal", "test_manager"),
+            ws(SHARED, "shared", "test_manager"),
+        ],
+    )
+    .unwrap();
+    assert_eq!(applied.remapped, 0);
+    assert_eq!(
+        ws_of(&c, "projects", &p),
+        SHARED,
+        "never pulled into Personal"
+    );
+    crate::sync::record_server_features(&c, ANA, "key-conflicts,append-only,stable-steps");
+    let deltas = pending_deltas(&c);
+    for id in [&p, &k] {
+        let delta = deltas
+            .iter()
+            .find(|d| d["entityId"] == id.as_str())
+            .expect("pending");
+        assert_eq!(
+            delta["workspaceId"], SHARED,
+            "{id} goes to the shared workspace"
+        );
+    }
+}
+
+#[test]
+fn creating_in_a_shared_workspace_needs_project_manage() {
+    let c = conn();
+    apply(
+        &c,
+        ANA,
+        &[
+            ws(PERSONAL, "personal", "test_manager"),
+            ws(SHARED, "shared", "test_analyst"),
+        ],
+    )
+    .unwrap();
+    let refused = project_in(&c, ANA, SHARED).unwrap_err();
+    assert_eq!(refused, "forbidden:project.manage");
+    let none: i64 = c
+        .query_row("SELECT count(*) FROM projects", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(none, 0, "nothing is written");
+    // Not a member (another account of the device) and an unknown workspace.
+    assert_eq!(
+        project_in(&c, LUIS, SHARED).unwrap_err(),
+        "forbidden:project.manage"
+    );
+    assert_eq!(
+        project_in(&c, ANA, "33333333-3333-4333-8333-333333333333").unwrap_err(),
+        "workspace not found"
+    );
+}
+
+#[test]
+fn the_personal_workspace_keeps_the_local_path() {
+    let c = conn();
+    two_workspaces(&c);
+    let p = project_in(&c, ANA, PERSONAL).unwrap();
+    let local: String = c
+        .query_row("SELECT id FROM workspaces WHERE kind = 'local'", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(ws_of(&c, "projects", &p), local, "as before NC-13");
+    two_workspaces(&c);
+    assert_eq!(
+        ws_of(&c, "projects", &p),
+        PERSONAL,
+        "the next sync moves it"
+    );
+}

@@ -66,7 +66,8 @@ fn current_profile(conn: &Connection) -> Result<Option<Profile>, String> {
 
 /// Inserts or updates the single profile, filling audit fields automatically:
 /// `created_at`/`updated_at` = now, `revision` starts at 1 and increments on
-/// each update. Extracted from the command so it can be unit-tested.
+/// each update that changes a value; an update with the same values writes
+/// nothing (NC-3). Extracted from the command so it can be unit-tested.
 fn upsert_profile(
     conn: &Connection,
     display_name: &str,
@@ -77,15 +78,24 @@ fn upsert_profile(
     let workspace_id = crate::db::ensure_workspace(conn)?;
     let existing = conn
         .query_row(
-            "SELECT id, revision FROM profiles WHERE deleted_at IS NULL LIMIT 1",
+            "SELECT id, revision, display_name, first_name, last_name, role \
+             FROM profiles WHERE deleted_at IS NULL LIMIT 1",
             [],
-            |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            |r| {
+                let same = r.get::<_, String>(2)? == display_name
+                    && r.get::<_, String>(3)? == first_name
+                    && r.get::<_, String>(4)? == last_name
+                    && r.get::<_, String>(5)? == role;
+                Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, same))
+            },
         )
         .optional()
         .map_err(|e| e.to_string())?;
 
     match existing {
-        Some((id, revision)) => {
+        // Nothing changed: no write, no new revision.
+        Some((_, _, true)) => {}
+        Some((id, revision, false)) => {
             conn.execute(
                 "UPDATE profiles SET display_name = ?1, first_name = ?2, \
                  last_name = ?3, role = ?4, updated_at = datetime('now'), \
@@ -166,6 +176,21 @@ mod tests {
         assert_eq!(second.revision, 2);
         assert_eq!(second.display_name, "Ally B.");
         assert_eq!(second.role, "tester");
+    }
+
+    #[test]
+    fn unchanged_update_keeps_revision_and_timestamp() {
+        let conn = conn_with_schema();
+        upsert_profile(&conn, "Ally", "Alice", "Anderson", "test_manager").unwrap();
+        conn.execute("UPDATE profiles SET updated_at = '2000-01-01 00:00:00'", [])
+            .unwrap();
+        let first = current_profile(&conn).unwrap().unwrap();
+
+        upsert_profile(&conn, "Ally", "Alice", "Anderson", "test_manager").unwrap();
+        let second = current_profile(&conn).unwrap().unwrap();
+
+        assert_eq!(second.revision, first.revision);
+        assert_eq!(second.updated_at, "2000-01-01 00:00:00");
     }
 
     #[test]
