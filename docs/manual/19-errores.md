@@ -2,8 +2,6 @@
 
 # 19. Si algo sale mal
 
-## Para qué sirve
-
 Este capítulo enseña las pantallas que aparecen cuando algo falla de verdad,
 para que las reconozcas y sepas qué hacer. En ninguna de ellas Pharos borra ni
 modifica tus datos.

@@ -2,8 +2,6 @@
 
 # 21. Integraciones
 
-## Para qué sirve
-
 Las **integraciones** dejan que otras herramientas hablen con Pharos sin abrir
 la app:
 
@@ -281,4 +279,4 @@ según el idioma de Windows (o `--lang es`).
 
 ---
 
-← [Trabajo en equipo](20-equipo.md) · [Índice](README.md)
+← [Trabajo en equipo](20-equipo.md) · [Índice](README.md) · [Soporte y contacto](soporte.md) →

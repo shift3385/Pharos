@@ -2,8 +2,6 @@
 
 # 20. Trabajo en equipo
 
-## Para qué sirve
-
 Hasta aquí, Liomar ha trabajado solo, en su workspace «Personal». Este
 capítulo enseña a trabajar con otras personas en un **workspace compartido**,
 que vive en el servidor:

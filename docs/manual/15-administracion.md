@@ -2,8 +2,6 @@
 
 # 15. Administración
 
-## Para qué sirve
-
 «Administración» reúne lo que no pertenece a un proyecto, en pestañas
 agrupadas:
 

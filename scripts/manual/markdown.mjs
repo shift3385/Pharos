@@ -18,7 +18,10 @@ export function inline(text) {
     return `${codes.length - 1}`;
   });
   s = s
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => `<a href="${href}">${label}</a>`)
+    // An optional «"title"» (escaped to &quot;) becomes the hover text.
+    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^)]*?)&quot;)?\)/g, (_, label, href, title) =>
+      title ? `<a href="${href}" title="${title}">${label}</a>` : `<a href="${href}">${label}</a>`,
+    )
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
     .replace(/&lt;br&gt;/g, "<br>");

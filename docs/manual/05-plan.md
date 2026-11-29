@@ -2,8 +2,6 @@
 
 # 5. Plan de pruebas
 
-## Para qué sirve
-
 El **plan de pruebas** es el documento que dice qué se prueba, cómo, con qué
 medios, quién y cuándo. Hay un plan por proyecto. Pharos lo redacta con un
 asistente de **22 pasos** que sigue la norma ISO/IEC/IEEE 29119-3 y el apartado

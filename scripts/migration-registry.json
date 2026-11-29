@@ -21,17 +21,15 @@
   },
   "server": {
     "dir": "server/migrations",
-    "reserved": {
-      "0032": "NC track nc-seguridad (FIX-56, PR #182): auth back-off and tokens without expiry",
-      "0033": "NC track nc-workspaces, if it needs one; 0034 is FIX-59 (invitations to people)"
-    },
+    "reserved": {},
     "retired": {
       "0011": "E4 step 9 spare, never used: imports are documents of the step 4 entities",
       "0012": "E5 step 7 (EJE-02) spare, never used: no server change",
       "0013": "E6 step 10 (EJE-04/EJE-03) spare, never used: the execution summary is derived on read",
       "0014": "E6p DAT-03c/EJE-07 spare, never used: a run delete is the existing lww tombstone; retention is local",
       "0015": "E6 EJE-06 (web runs API) spare, never used: the runs API stores documents of existing entities",
-      "0024": "0.5.0 track K (CAS-02) spare, never used: suite baselines are append-only documents"
+      "0024": "0.5.0 track K (CAS-02) spare, never used: suite baselines are append-only documents",
+      "0033": "NC track nc-workspaces (FIX-57) reservation, never used: creating a project in a workspace needs no schema change"
     }
   }
 }

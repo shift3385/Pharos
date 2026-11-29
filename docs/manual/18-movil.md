@@ -2,8 +2,6 @@
 
 # 18. Pantallas estrechas y móvil
 
-## Para qué sirve
-
 Pharos se adapta al **ancho de la ventana**, no al aparato: una ventana de
 escritorio estrecha se ve igual que un móvil. Hay tres diseños:
 

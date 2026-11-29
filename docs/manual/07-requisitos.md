@@ -2,8 +2,6 @@
 
 # 7. Requisitos
 
-## Para qué sirve
-
 Los **requisitos** son la base de prueba: lo que la aplicación debe hacer y,
 por tanto, lo que hay que comprobar. Cada requisito tiene:
 

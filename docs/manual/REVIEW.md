@@ -68,6 +68,9 @@ tener una explicación.
 
 ## Textos
 
+- [ ] El texto sigue la [guía de estilo](ESTILO.md): la entradilla con sus dos
+      párrafos y «En este capítulo aprendes a:»; el detalle en los pasos; las
+      definiciones en el glosario.
 - [ ] Cada pie de paso describe lo que muestra su captura, en español, en
       segunda persona y con los nombres de la interfaz entre «comillas».
 - [ ] **El pie explica para qué**, no solo qué botón pulsar: el propósito del
@@ -93,8 +96,14 @@ tener una explicación.
 ## PDF
 
 - [ ] `docs/manual/Pharos-manual-de-usuario.pdf` (local, no se versiona; en CI,
-      artefacto `manual` de `main`) abre con portada, índice con números de
-      página, capítulos numerados, números de página al pie y marcadores.
+      artefacto `manual` de `main`) abre con portada (versión, fecha y
+      autor), una página con el control de versiones, otra con el aviso legal,
+      índice con números de página, la introducción sin número, capítulos
+      numerados, «Soporte y contacto», el apéndice A (atajos) y el apéndice B
+      (glosario), el índice alfabético, números de página al pie y marcadores
+      (MAN-06).
+- [ ] El control de versiones de `fuentes/preliminares.md` tiene la fila de
+      esta versión, con su fecha y sus cambios principales.
 - [ ] Ninguna página en blanco de sobra ni imágenes partidas entre páginas.
 - [ ] **Índice navegable** (MAN-02): cada capítulo y cada paso del índice es
       un enlace a su página y lleva su número de página; los marcadores del

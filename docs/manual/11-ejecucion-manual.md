@@ -2,8 +2,6 @@
 
 # 11. Ejecución manual
 
-## Para qué sirve
-
 La **ejecución manual** es donde se prueba a mano. Un run reúne los casos que
 hay que ejecutar: los de un ciclo (capítulo 9) o los que eliges con «Nuevo
 run manual». El **ejecutor** muestra los pasos de cada caso para que puedas:

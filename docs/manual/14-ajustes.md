@@ -2,8 +2,6 @@
 
 # 14. Ajustes del proyecto
 
-## Para qué sirve
-
 En «Ajustes del proyecto», la última sección del menú del proyecto, se decide:
 
 - cómo se llama el proyecto y cómo se numeran sus casos: el **prefijo** y los

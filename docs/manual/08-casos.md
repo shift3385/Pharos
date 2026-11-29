@@ -2,8 +2,6 @@
 
 # 8. Casos de prueba
 
-## Para qué sirve
-
 Un **caso de prueba** describe cómo comprobar un comportamiento:
 precondiciones, pasos y resultado esperado. En Pharos cada caso es a la vez un
 formulario («Editor») y su escenario **Gherkin**, sincronizados: lo que

@@ -2,8 +2,6 @@
 
 # 16. Evidencias
 
-## Para qué sirve
-
 Las **evidencias** son los archivos que adjuntas: capturas, vídeos, registros
 y trazas de las tarjetas del Tablero, de los defectos, de los resultados y de
 los informes importados. Pharos los guarda **cifrados** en la carpeta

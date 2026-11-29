@@ -2,8 +2,6 @@
 
 # 13. Trazabilidad
 
-## Para qué sirve
-
 La **matriz de trazabilidad** responde a «¿está probado este requisito?».
 Cruza cuatro cosas que se hacen en otros capítulos:
 

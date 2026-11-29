@@ -19,6 +19,7 @@ import { changedShare, decodePng, drawFocus, encodePng, quantize } from "./manua
 import { needlesFor, scanForSecret } from "./manual/secret-scan.mjs";
 import { keyboardAppendix, parseSource, pdfNamedDests, pdfPageCount } from "./manual/sources.mjs";
 import { foreignNames } from "./manual/persona.mjs";
+import { byLetter, glossaryEntries, indexEntries } from "./manual/index.mjs";
 
 const repoDir = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 
@@ -137,8 +138,10 @@ test("the keyboard appendix gathers each chapter's table, in order, skipping cha
 
 test("every chapter source has its «Atajos de teclado» table, so the appendix covers the whole manual (MAN-03)", () => {
   const dir = join(repoDir, "docs", "manual", "fuentes");
+  // The parts outside the chapters (MAN-06) have no keys.
+  const front = new Set(["preliminares.md", "introduccion.md", "soporte.md", "glosario.md"]);
   const without = readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
+    .filter((f) => f.endsWith(".md") && !front.has(f))
     .filter((f) => !parseSource(readFileSync(join(dir, f), "utf8")).keys.includes("| Tecla"));
   assert.deepEqual(without, [], "chapters without a keyboard table");
 });
@@ -581,4 +584,73 @@ test("groupInset: a wide control keeps a column-wide cut-out under its half-widt
   assert.ok(inset.mag >= 2.5, "readable: at least 2.5× the capture");
   assert.ok(inset.crop.x >= 0 && inset.crop.x + inset.crop.w <= 1440);
   assert.equal(groupInset(1440, 900, [], 85), null);
+});
+
+test("the front matter sources give the cover's owner, the pages before the contents and the introduction (MAN-06)", () => {
+  const read = (id) => parseSource(readFileSync(join(repoDir, "docs", "manual", "fuentes", `${id}.md`), "utf8")).extra;
+  const prelims = read("preliminares");
+  assert.deepEqual(
+    prelims.map((s) => s.heading),
+    ["Autor", "Control de versiones", "Aviso legal"],
+  );
+  assert.match(prelims[0].body.split("\n")[0], /\S/, "«Autor» names the owner on its first line");
+  assert.ok(tableCells(prelims[1].body.split("\n")[0]).length === 4, "«Control de versiones» is a table of 4 columns");
+  const intro = read("introduccion");
+  assert.ok(intro.length >= 5, "the introduction has its sections");
+  for (const s of intro) assert.ok(s.body.trim(), `«${s.heading}» is not empty`);
+  for (const { body } of [...prelims, ...intro]) assert.equal(leftoverTable(markdownToHtml(body)), null);
+});
+
+test("a link may carry a hover title, and a link without one is unchanged (MAN-06)", () => {
+  assert.equal(inline('[7](07-requisitos.md "7. Requisitos")'), '<a href="07-requisitos.md" title="7. Requisitos">7</a>');
+  assert.equal(inline("[guía](../guia-beta.md)"), '<a href="../guia-beta.md">guía</a>');
+});
+
+test("the glossary (Apéndice B) is one «##» per letter, in order, each entry a bold term with valid chapter links (MAN-06)", () => {
+  const letters = parseSource(readFileSync(join(repoDir, "docs", "manual", "fuentes", "glosario.md"), "utf8")).extra;
+  const plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terms = [];
+  for (const { heading, body } of letters) {
+    assert.match(heading, /^[A-ZÑ]$/, `«${heading}» is one capital letter`);
+    for (const entry of body.split(/\n\s*\n/)) {
+      const term = /^\*\*(.+?)\.\*\*\s/.exec(entry)?.[1];
+      assert.ok(term, `an entry under ${heading} starts with its term in bold: «${entry.slice(0, 40)}»`);
+      assert.equal(plain(term)[0], plain(heading), `«${term}» is under ${heading}`);
+      for (const [, n] of entry.matchAll(/\[\[(\d+)\]\]/g)) assert.ok(Number(n) >= 1 && Number(n) <= 21, `«${term}»: [[${n}]] is a chapter`);
+      terms.push(term);
+    }
+  }
+  assert.ok(terms.length >= 40, "the glossary has its terms");
+  const sorted = [...terms].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+  assert.deepEqual(terms, sorted, "the terms are in alphabetical order");
+});
+
+test("the alphabetical index: title hits first, then text, else the chapter; «véase» kept; plurals and accents match (MAN-06)", () => {
+  const entries = glossaryEntries([
+    { heading: "D", body: '**Defecto.** Algo que falla. Capítulos [12](12-defectos.md "12. Defectos") y [13](13-trazabilidad.md "13. Trazabilidad").' },
+    { heading: "N", body: "**No-go.** Véase «Veredicto»." },
+    { heading: "R", body: '**Revisión.** Una versión. Capítulo [8](08-casos.md "8. Casos de prueba").' },
+  ]);
+  assert.deepEqual(entries[0], { term: "Defecto", see: null, chapters: ["defectos", "trazabilidad"] });
+  assert.deepEqual(entries[1], { term: "No-go", see: "Veredicto", chapters: [] });
+  const book = [
+    { id: "casos", anchor: "cap-casos", steps: [{ anchor: "s1", title: "Editar", text: "Sin nada" }] },
+    {
+      id: "defectos",
+      anchor: "cap-defectos",
+      steps: [
+        { anchor: "d1", title: "La lista", text: "Los defectos abiertos" },
+        { anchor: "d2", title: "Nuevo defecto", text: "…" },
+      ],
+    },
+    { id: "trazabilidad", anchor: "cap-trazabilidad", steps: [{ anchor: "t1", title: "Matriz", text: "Cada DEFECTO vinculado" }] },
+  ];
+  const index = indexEntries(entries, book);
+  assert.deepEqual(index[0].anchors, ["d2", "t1"], "a title hit wins over text hits; text hits when no title names it");
+  assert.deepEqual(index[1], { term: "No-go", see: "Veredicto", anchors: [] });
+  assert.deepEqual(index[2].anchors, ["cap-casos"], "«Revisión» is in no step of chapter 8: the chapter itself");
+  assert.deepEqual(
+    byLetter([{ term: "Árbol" }, { term: "Alias" }, { term: "Baseline" }]).map(([l, e]) => [l, e.length]),
+    [["A", 2], ["B", 1]],
+  );
 });

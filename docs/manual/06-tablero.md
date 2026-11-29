@@ -2,8 +2,6 @@
 
 # 6. Tablero
 
-## Para qué sirve
-
 El **Tablero** es un kanban por proyecto para el trabajo del equipo de QA que
 no es un caso ni un defecto: preparar datos de prueba, revisar casos,
 automatizar una regresión. Cada tarjeta avanza de «Backlog» a «Hecho», con su

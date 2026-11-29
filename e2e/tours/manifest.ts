@@ -454,7 +454,9 @@ export const INVENTORY: Item[] = [
   I("inicio", "tab", "tabs:src/app/dashboard/DashboardPage.tsx", "Pestañas de Inicio (Resumen / Ejecución / Pruebas)"),
   I("inicio", "platform", "platform:home-no-scroll", "Inicio sin desplazamiento de página ni de panel en el escritorio (UX-27, UX-28)"),
   I("inicio", "action", "action:home-customize", "Personalizar Inicio: mover y cambiar el tamaño de los gadgets (UX-27)"),
-  I("inicio", "keyboard", "keyboard:home-board", "Personalizar Inicio con el teclado: flechas y Mayús + flechas (UX-27)"),
+  I("inicio", "keyboard", "keyboard:home-board", "Personalizar Inicio con el teclado: flechas y Mayús + flechas (UX-27)", {
+    skip: "El responsable de QA quitó este paso del manual (antes 3.15): las teclas siguen en la tabla «Atajos de teclado» del capítulo. Lo cubre src/app/dashboard/HomeBoard.test.tsx.",
+  }),
   I("inicio", "action", "action:home-gadget-hide", "Ocultar un gadget y volver a mostrarlo desde «Gadgets ocultos» (UX-27)"),
   I("inicio", "action", "action:home-board-reset", "Restablecer la distribución de Inicio, con confirmación (UX-27)"),
   I("inicio", "action", "action:home-gadget-help", "Ayuda «?» del título de cada panel de Inicio (UX-28)"),
