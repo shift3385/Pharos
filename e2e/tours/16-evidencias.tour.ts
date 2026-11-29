@@ -21,17 +21,30 @@ async function chooseProject(name: string) {
   await picker.waitForEnabled({ timeout: 15_000 });
   const chosen = async () => ((await picker.getAttribute("aria-label")) ?? "").endsWith(`: ${name}`);
   if (await chosen()) return;
-  await picker.click();
   const items = ".project-menu__list > *";
-  await browser.waitUntil(async () => (await $$(items)).length > 0, { timeoutMsg: "the project menu did not open" });
-  for (const item of await $$(items)) {
-    // An item reads «PH Pharos» (the prefix without its separator, FIX-46), then the name.
-    if ((await item.getText()).replace(/^[A-Z0-9]+[-_]?\s+/, "").trim() === name) {
-      await item.click();
-      break;
+  // An item reads «PH Pharos» (the prefix without its separator, FIX-46), then the name.
+  const matches = async (item: WebdriverIO.Element) =>
+    (await item.getText())
+      .split("\n")
+      .some((line) => line.replace(/^[A-Z0-9]+[-_]?\s+/, "").trim() === name);
+  const findItem = async () => {
+    for (const item of await $$(items)) if (await matches(item)) return item;
+    return null;
+  };
+  // The menu can open before the project list has loaded: wait for the
+  // project itself, not just any item, and try again if the pick is lost.
+  for (let attempt = 1; ; attempt++) {
+    if ((await $$(items)).length === 0) await picker.click();
+    try {
+      await browser.waitUntil(async () => (await findItem()) !== null, { timeout: 10_000 });
+      await (await findItem())!.click();
+      await browser.waitUntil(chosen, { timeout: 5_000 });
+      return;
+    } catch (e) {
+      if (attempt >= 3) throw new Error(`the retention did not switch to «${name}»: ${String(e)}`);
+      await browser.keys("Escape");
     }
   }
-  await browser.waitUntil(chosen, { timeoutMsg: `the retention did not switch to «${name}»` });
 }
 
 function plantOrphan() {
